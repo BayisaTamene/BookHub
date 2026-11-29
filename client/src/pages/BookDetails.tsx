@@ -106,7 +106,7 @@ const response = await getBookById(bookId);
           to="/explore"
           className="mb-8 inline-block text-sm font-medium text-blue-600 hover:text-blue-800"
         >
-          ← Back to Explore
+          â† Back to Explore
         </Link>
 
         <div className="grid grid-cols-1 gap-10 rounded-2xl bg-white p-8 shadow-sm md:grid-cols-2">
@@ -149,7 +149,15 @@ const response = await getBookById(bookId);
                 {authors || "Unknown author"}
               </p>
             </div>
-          </div>
+            {book.hasDownloadableFile && (
+              <a
+                href={`/api/books/${book.id}/download`}
+                  className="mt-8 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+                  >
+                Download Book
+                  </a>
+                )}
+              </div>
         </div>
       </div>
     </main>

@@ -22,6 +22,12 @@ enum BookStatus {
   PUBLISHED
 }
 
+enum CoverImageFormat {
+  JPEG
+  PNG
+  WEBP
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   name         String   @db.VarChar(100)
@@ -73,6 +79,7 @@ model Book {
 
   fileKey       String?         @unique @map("file_key")
   coverImageKey String?         @map("cover_image_key")
+  coverImageFormat CoverImageFormat? @map("cover_image_format")
   fileFormat    BookFileFormat? @map("file_format")
 
   status      BookStatus @default(DRAFT)

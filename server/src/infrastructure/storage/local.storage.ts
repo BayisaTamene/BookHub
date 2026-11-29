@@ -1,4 +1,3 @@
-import { createWriteStream } from "node:fs";
 import { link, lstat, open, unlink } from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -71,17 +70,10 @@ export class LocalStorage implements StorageService {
       const fileHandle = await open(filePath, "wx");
       fileCreated = true;
 
-      try {
-        await pipeline(
-          file,
-          createWriteStream(filePath, {
-            fd: fileHandle.fd,
-            autoClose: false,
-          }),
-        );
-      } finally {
-        await fileHandle.close();
-      }
+      await pipeline(
+        file,
+        fileHandle.createWriteStream({ autoClose: true }),
+      );
     } catch (error) {
       // Remove only the file created by this operation.
       if (fileCreated) {

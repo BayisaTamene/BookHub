@@ -1,4 +1,3 @@
-
 import type { Request, Response, NextFunction } from "express";
 import type { z } from "zod";
 import { prisma } from "../../config/prisma.js";
@@ -112,10 +111,18 @@ export const getBooks = async (
     // Calculate pagination information.
     const totalPages = Math.ceil(totalBooks / limit);
 
+    // Remove private storage keys and expose public cover URLs.
+    const publicBooks = books.map(({ coverImageKey, ...book }) => ({
+      ...book,
+      coverImageUrl: coverImageKey
+        ? `/api/books/${book.id}/cover`
+        : null,
+    }));
+
     res.status(200).json({
       success: true,
       data: {
-        books,
+        books: publicBooks,
         pagination: {
           page,
           limit,
@@ -157,6 +164,8 @@ export const getBookById = async (
         isbn: true,
         originalPublishedAt: true,
         coverImageKey: true,
+        fileKey: true,
+        fileFormat: true,
         category: {
           select: {
             id: true,
@@ -183,10 +192,24 @@ export const getBookById = async (
       return;
     }
 
+    // Keep internal storage details out of the public response.
+    const {
+      fileKey,
+      fileFormat,
+      coverImageKey,
+      ...publicBook
+    } = book;
+
     res.status(200).json({
       success: true,
       data: {
-        book,
+        book: {
+          ...publicBook,
+          hasDownloadableFile: Boolean(fileKey && fileFormat),
+          coverImageUrl: coverImageKey
+            ? `/api/books/${book.id}/cover`
+            : null,
+        },
       },
     });
   } catch (error) {
@@ -202,6 +225,7 @@ export const createBook = async (
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
+
   // Track both files so they can be cleaned up if creation fails.
   let bookQuarantineKey: string | undefined;
   let coverQuarantineKey: string | undefined;
@@ -338,6 +362,7 @@ export const createBook = async (
         fileKey: bookPermanentKey,
         fileFormat: detectedBookFormat,
         coverImageKey: coverPermanentKey ?? null,
+        coverImageFormat: detectedCoverFormat ?? null,
         createdById: req.user!.id,
         updatedById: req.user!.id,
 
