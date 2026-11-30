@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import type { z } from "zod";
+import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -436,6 +437,19 @@ export const createBook = async (
         next(cleanupError);
         return;
       }
+    }
+
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002" &&
+      Array.isArray(error.meta?.target) &&
+      error.meta.target.includes("isbn")
+    ) {
+      res.status(409).json({
+        success: false,
+        message: "A book with this ISBN already exists.",
+      });
+      return;
     }
 
     next(error);
