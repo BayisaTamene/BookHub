@@ -1,8 +1,9 @@
-import { Router } from "express";
+﻿import { Router } from "express";
 import { validate } from "../../middleware/validate.middleware.js";
 import { booksQuerySchema, bookIdSchema } from "./books.query.schema.js";
 import { createBook, getBooks, getBookById } from "./books.controller.js";
 import { downloadBook } from "./books.download.controller.js";
+import { readBook } from "./books.read.controller.js";
 import { authenticate, authorizeAdmin } from "../../middleware/auth.middleware.js";
 import { uploadBookAndCover } from "../../middleware/upload.middleware.js";
 import { getBookCover } from "./books.cover.controller.js";
@@ -21,6 +22,9 @@ router.get(
   validate(bookIdSchema, "params"),
   downloadBook,
 );
+
+// Stream a publicly available book for in-browser reading.
+router.get("/:id/read", validate(bookIdSchema, "params"), readBook);
 
 // Display a publicly available book cover by its UUID.
 router.get(
@@ -42,3 +46,4 @@ router.post(
 );
 
 export { router as booksRouter };
+

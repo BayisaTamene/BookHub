@@ -1,15 +1,15 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { ApiError } from "../lib/api";
 import { getBookById } from "../lib/books";
-import type { Book } from "../types/books";
+import type { BookDetails } from "../types/books";
 
 function BookDetailsPage() {
   const { id } = useParams();
 
-  const [book, setBook] = useState<Book | null>(null);
+  const [book, setBook] = useState<BookDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ function BookDetailsPage() {
         setError(null);
         setBook(null);
 
-const response = await getBookById(bookId);
+        const response = await getBookById(bookId);
         if (!cancelled) {
           setBook(response.data.book);
         }
@@ -106,7 +106,7 @@ const response = await getBookById(bookId);
           to="/explore"
           className="mb-8 inline-block text-sm font-medium text-blue-600 hover:text-blue-800"
         >
-          â† Back to Explore
+          &larr; Back to Explore
         </Link>
 
         <div className="grid grid-cols-1 gap-10 rounded-2xl bg-white p-8 shadow-sm md:grid-cols-2">
@@ -165,3 +165,6 @@ const response = await getBookById(bookId);
 }
 
 export default BookDetailsPage;
+
+
+

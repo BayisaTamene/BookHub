@@ -1,7 +1,7 @@
 
 import { api } from "./api";
 import type { ApiSuccess } from "../types/api";
-import type { Book, BooksData } from "../types/books";
+import type { BookDetails, BooksData } from "../types/books";
 
 interface GetBooksParams {
   page?: number;
@@ -40,6 +40,7 @@ export async function getBooks(
 
 export async function getBookById(
   id: string,
-): Promise<ApiSuccess<{ book: Book }>> {
-  return api.get<ApiSuccess<{ book: Book }>>(`/books/${id}`);
+): Promise<ApiSuccess<{ book: BookDetails }>> {
+  return api.get<ApiSuccess<{ book: BookDetails }>>(`/books/${id}`);
 }
+

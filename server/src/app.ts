@@ -9,6 +9,7 @@ import session from "express-session";
 import { env } from "./config/env.js";
 import { sessionStore } from "./config/session-store.js";
 import { booksRouter } from "./modules/books/books.routes.js";
+import { favoritesRouter } from "./modules/favorites/favorites.routes.js";
 
 const app = express();
 
@@ -37,6 +38,8 @@ app.use("/api/health", healthRouter);
 app.use("/api/categories", categoriesRouter);
 
 app.use("/api/books", booksRouter);
+
+app.use("/api/favorites", favoritesRouter);
 
 app.use("/api/auth", authRouter);
 

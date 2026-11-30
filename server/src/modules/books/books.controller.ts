@@ -196,7 +196,6 @@ export const getBookById = async (
     // Keep internal storage details out of the public response.
     const {
       fileKey,
-      fileFormat,
       coverImageKey,
       ...publicBook
     } = book;
@@ -206,7 +205,7 @@ export const getBookById = async (
       data: {
         book: {
           ...publicBook,
-          hasDownloadableFile: Boolean(fileKey && fileFormat),
+          hasDownloadableFile: Boolean(fileKey && publicBook.fileFormat),
           coverImageUrl: coverImageKey
             ? `/api/books/${book.id}/cover`
             : null,

@@ -23,6 +23,9 @@ export interface Book {
   authors: BookAuthor[];
 }
 
+export interface BookDetails extends Book {
+  fileFormat: "PDF" | "EPUB" | null;
+}
 export interface BooksPagination {
   page: number;
   limit: number;
