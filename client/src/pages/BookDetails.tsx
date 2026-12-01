@@ -1,5 +1,4 @@
-﻿
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { ApiError } from "../lib/api";
@@ -91,9 +90,7 @@ function BookDetailsPage() {
     );
   }
 
-  const authors = book.authors
-    .map((item) => item.author.name)
-    .join(", ");
+  const authors = book.authors.map((item) => item.author.name).join(", ");
 
   const publishedDate = book.originalPublishedAt
     ? new Date(book.originalPublishedAt).toLocaleDateString()
@@ -149,15 +146,30 @@ function BookDetailsPage() {
                 {authors || "Unknown author"}
               </p>
             </div>
+
+            {/* Show reading and download actions only when a file is available. */}
             {book.hasDownloadableFile && (
-              <a
-                href={`/api/books/${book.id}/download`}
-                  className="mt-8 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+              <>
+                {/* Only PDF books use the PDF reader. */}
+                {book.fileFormat === "PDF" && (
+                  <Link
+                    to={`/books/${book.id}/read`}
+                    className="inline-block rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
                   >
-                Download Book
-                  </a>
+                    Read Book
+                  </Link>
                 )}
-              </div>
+
+                {/* Preserve the existing download functionality. */}
+                <a
+                  href={`/api/books/${book.id}/download`}
+                  className="inline-block rounded-lg bg-gray-200 px-5 py-2 text-gray-900 hover:bg-gray-300"
+                >
+                  Download Book
+                </a>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </main>
@@ -165,6 +177,3 @@ function BookDetailsPage() {
 }
 
 export default BookDetailsPage;
-
-
-

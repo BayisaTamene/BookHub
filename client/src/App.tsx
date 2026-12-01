@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router";
+import { lazy, Suspense } from "react";
 import HomePage from "./pages/HomePage";
 import ExplorePage from "./pages/ExplorePage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -9,6 +10,8 @@ import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+const PdfReaderPage = lazy(() => import("./pages/PdfReaderPage"));
+
 function App() {
   return (
     <Routes>
@@ -16,14 +19,19 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/explore" element={<ExplorePage />} />
         <Route path="/books/:id" element={<BookDetailsPage />} />
+        <Route
+          path="/books/:id/read"
+          element={
+            <Suspense fallback={<div>Loading reader...</div>}>
+              <PdfReaderPage />
+            </Suspense>
+          }
+        />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
-
-        {/* Routes that require an authenticated user */}
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
-
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
