@@ -11,6 +11,7 @@ import ProfilePage from "./pages/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const PdfReaderPage = lazy(() => import("./pages/PdfReaderPage"));
+const EpubReaderPage = lazy(() => import("./pages/EpubReaderPage"));
 
 function App() {
   return (
@@ -24,6 +25,14 @@ function App() {
           element={
             <Suspense fallback={<div>Loading reader...</div>}>
               <PdfReaderPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/books/:id/read/epub"
+          element={
+            <Suspense fallback={<div>Loading reader...</div>}>
+              <EpubReaderPage />
             </Suspense>
           }
         />

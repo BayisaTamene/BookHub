@@ -160,6 +160,16 @@ function BookDetailsPage() {
                   </Link>
                 )}
 
+                {/* EPUB books use the separate EPUB reader. */}
+                {book.fileFormat === "EPUB" && (
+                  <Link
+                    to={`/books/${book.id}/read/epub`}
+                    className="inline-block rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+                  >
+                    Read Book
+                  </Link>
+                )}
+
                 {/* Preserve the existing download functionality. */}
                 <a
                   href={`/api/books/${book.id}/download`}

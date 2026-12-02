@@ -1,0 +1,296 @@
+
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
+import ePub from "@likecoin/epub-ts";
+
+function EpubReaderPage() {
+  const { id } = useParams();
+
+  // The EPUB library renders the book inside this element.
+  const readerRef = useRef<HTMLDivElement | null>(null);
+
+  // Keep the active rendition available to the reader controls.
+  const renditionRef = useRef<
+    ReturnType<ReturnType<typeof ePub>["renderTo"]> | null
+  >(null);
+
+  const [loading, setLoading] = useState(true);
+  const [readerReady, setReaderReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [fontSize, setFontSize] = useState(100);
+
+  const [toc, setToc] = useState<
+    ReturnType<typeof ePub>["navigation"]["toc"]
+  >([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    let cancelled = false;
+    let book: ReturnType<typeof ePub> | null = null;
+    let rendition: ReturnType<
+      ReturnType<typeof ePub>["renderTo"]
+    > | null = null;
+
+    async function loadEpub() {
+      if (!id) {
+        setError("A book ID was not provided.");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setReaderReady(false);
+        setError(null);
+        setToc([]);
+        setFontSize(100);
+
+        // Request the EPUB file from the existing backend endpoint.
+        const response = await fetch(
+          `/api/books/${encodeURIComponent(id)}/read`,
+          {
+            credentials: "include",
+            signal: controller.signal,
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            response.status === 404
+              ? "This book is not available for reading."
+              : "Unable to load this book.",
+          );
+        }
+
+        // Read the EPUB response as binary data.
+        const epubData = await response.arrayBuffer();
+
+        if (cancelled) return;
+
+        // Let the EPUB library process the book.
+        book = ePub(epubData);
+
+        await book.ready;
+
+        if (cancelled) return;
+
+        // Make the table of contents available to the interface.
+        setToc(book.navigation.toc);
+
+        const readerElement = readerRef.current;
+
+        if (!readerElement) {
+          throw new Error("The EPUB reader could not be initialized.");
+        }
+
+        // Render the book in a paginated reading layout.
+        rendition = book.renderTo(readerElement, {
+          width: "100%",
+          height: "70vh",
+          flow: "paginated",
+          spread: "none",
+          allowScriptedContent: false,
+          allowPopups: false,
+        });
+
+        renditionRef.current = rendition;
+
+        rendition.themes.fontSize(`${fontSize}%`);
+
+        // Display the first reading location.
+        await rendition.display();
+
+        if (!cancelled) {
+          setReaderReady(true);
+        }
+      } catch (err) {
+        if (cancelled || controller.signal.aborted) {
+          return;
+        }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "An unexpected error occurred while loading the EPUB.",
+        );
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadEpub();
+
+    // Release the network request and EPUB resources on cleanup.
+    return () => {
+      cancelled = true;
+      controller.abort();
+
+      renditionRef.current = null;
+
+      if (rendition) {
+        rendition.destroy();
+      }
+
+      if (book) {
+        void book.destroy();
+      }
+    };
+  }, [id]);
+
+  function changeFontSize(amount: number) {
+    setFontSize((currentSize) => {
+      const nextSize = Math.min(
+        160,
+        Math.max(80, currentSize + amount),
+      );
+
+      renditionRef.current?.themes.fontSize(`${nextSize}%`);
+
+      return nextSize;
+    });
+  }
+
+  function goToChapter(href: string) {
+    const rendition = renditionRef.current;
+
+    if (rendition) {
+      void rendition.display(href).catch(() => {
+        setError("Unable to open the selected chapter.");
+      });
+    }
+  }
+
+  function changePage(direction: "previous" | "next") {
+    const rendition = renditionRef.current;
+
+    if (!rendition) return;
+
+    const navigation =
+      direction === "previous"
+        ? rendition.prev()
+        : rendition.next();
+
+    void navigation.catch(() => {
+      setError("Unable to change the reading location.");
+    });
+  }
+
+  return (
+    <main className="min-h-screen bg-gray-100 px-4 py-6">
+      <div className="mx-auto max-w-7xl">
+        <Link
+          to={`/books/${id}`}
+          className="mb-6 inline-block text-sm font-medium text-blue-600 hover:text-blue-800"
+        >
+          &larr; Back to Book Details
+        </Link>
+
+        <h1 className="mb-4 text-2xl font-bold text-gray-900">
+          EPUB Reader
+        </h1>
+
+        {loading && (
+          <p className="py-8 text-center text-gray-600">
+            Loading book...
+          </p>
+        )}
+
+        {!loading && error && (
+          <p className="rounded-lg bg-red-100 p-4 text-red-700">
+            {error}
+          </p>
+        )}
+
+        <div
+          className={
+            loading || error
+              ? "hidden"
+              : "grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]"
+          }
+        >
+          {/* Table of contents */}
+          <aside className="rounded-lg bg-white p-4 shadow-sm">
+            <h2 className="mb-3 font-semibold text-gray-900">
+              Contents
+            </h2>
+
+            {toc.length === 0 ? (
+              <p className="text-sm text-gray-500">
+                No table of contents available.
+              </p>
+            ) : (
+              <nav className="max-h-[60vh] space-y-2 overflow-y-auto">
+                {toc.map((item) => (
+                  <button
+                    key={`${item.id}-${item.href}`}
+                    type="button"
+                    onClick={() => goToChapter(item.href)}
+                    className="block w-full rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </aside>
+
+          {/* Reading area and controls */}
+          <section className="min-w-0">
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+              <button
+                type="button"
+                onClick={() => changePage("previous")}
+                disabled={!readerReady}
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={() => changePage("next")}
+                disabled={!readerReady}
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+              >
+                Next
+              </button>
+
+              <button
+                type="button"
+                onClick={() => changeFontSize(-10)}
+                disabled={!readerReady || fontSize <= 80}
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+              >
+                A-
+              </button>
+
+              <span className="text-sm text-gray-700">
+                {fontSize}%
+              </span>
+
+              <button
+                type="button"
+                onClick={() => changeFontSize(10)}
+                disabled={!readerReady || fontSize >= 160}
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+              >
+                A+
+              </button>
+            </div>
+
+            {/* The EPUB library renders its content inside this element. */}
+            <div className="overflow-hidden rounded-lg bg-white p-2 shadow-sm">
+              <div ref={readerRef} />
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default EpubReaderPage;
