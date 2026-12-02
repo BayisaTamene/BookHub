@@ -1,4 +1,3 @@
-
 const API_BASE_URL = "/api";
 
 // Represents an HTTP error and preserves its response status code.
@@ -64,6 +63,13 @@ export const api = {
     return request<T>(endpoint, {
       method: "POST",
       body: JSON.stringify(body),
+    });
+  },
+
+  postFormData<T>(endpoint: string, formData: FormData): Promise<T> {
+    return request<T>(endpoint, {
+      method: "POST",
+      body: formData,
     });
   },
 

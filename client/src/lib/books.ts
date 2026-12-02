@@ -1,4 +1,3 @@
-
 import { api } from "./api";
 import type { ApiSuccess } from "../types/api";
 import type { BookDetails, BooksData } from "../types/books";
@@ -44,3 +43,11 @@ export async function getBookById(
   return api.get<ApiSuccess<{ book: BookDetails }>>(`/books/${id}`);
 }
 
+export async function uploadBook(
+  formData: FormData,
+): Promise<ApiSuccess<{ book: BookDetails }>> {
+  return api.postFormData<ApiSuccess<{ book: BookDetails }>>(
+    "/books",
+    formData,
+  );
+}

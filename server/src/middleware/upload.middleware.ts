@@ -1,4 +1,3 @@
-
 import multer from "multer";
 import AppError from "../utils/app-error.js";
 import { MulterStorage } from "../infrastructure/storage/multer.storage.js";
@@ -26,7 +25,7 @@ const createUploadMiddleware = (
     },
     fileFilter: (_req, file, callback) => {
       const allowedTypes = options?.allowedMimeTypesByField
-        ? options.allowedMimeTypesByField[file.fieldname] ?? []
+        ? (options.allowedMimeTypesByField[file.fieldname] ?? [])
         : allowedMimeTypes;
 
       if (!allowedTypes.includes(file.mimetype)) {
@@ -47,7 +46,7 @@ export const uploadCover = createUploadMiddleware(
 
 // Configure book-file uploads.
 export const uploadBookFile = createUploadMiddleware(
-  ["application/pdf", "application/epub+zip"],
+  ["application/pdf", "application/epub+zip", "application/epub"],
   80 * 1024 * 1024,
 );
 
@@ -56,6 +55,7 @@ export const uploadBookAndCover = createUploadMiddleware(
   [
     "application/pdf",
     "application/epub+zip",
+    "application/epub",
     "image/jpeg",
     "image/png",
     "image/webp",
@@ -66,7 +66,7 @@ export const uploadBookAndCover = createUploadMiddleware(
       coverImage: 8 * 1024 * 1024,
     },
     allowedMimeTypesByField: {
-      bookFile: ["application/pdf", "application/epub+zip"],
+      bookFile: ["application/pdf", "application/epub+zip", "application/epub"],
       coverImage: ["image/jpeg", "image/png", "image/webp"],
     },
     maxFiles: 2,

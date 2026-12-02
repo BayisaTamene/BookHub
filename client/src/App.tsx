@@ -9,6 +9,8 @@ import RegisterPage from "./pages/RegistrationPage";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./pages/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
+import AdminUploadBookPage from "./pages/AdminUploadBookPage";
 
 const PdfReaderPage = lazy(() => import("./pages/PdfReaderPage"));
 const EpubReaderPage = lazy(() => import("./pages/EpubReaderPage"));
@@ -39,6 +41,13 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route element={<AdminRoute />}>
+            <Route
+              path="/admin/books/upload"
+              element={<AdminUploadBookPage />}
+            />
+          </Route>
+
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
