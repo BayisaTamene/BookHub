@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink } from "react-router";
 
@@ -66,15 +65,38 @@ function Navbar() {
         {/* Authentication navigation */}
         <div className="flex items-center gap-4">
           {isLoading ? (
-            <span className="text-sm text-slate-500">
-              Checking session...
-            </span>
+            <span className="text-sm text-slate-500">Checking session...</span>
           ) : authError ? (
             <span role="alert" className="text-sm text-red-600">
               Session unavailable
             </span>
           ) : user ? (
             <>
+              {user.role === "ADMIN" && (
+                <>
+                  <NavLink
+                    to="/admin/books"
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-sm font-semibold text-blue-600"
+                        : "text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                    }
+                  >
+                    Manage Books
+                  </NavLink>
+
+                  <NavLink
+                    to="/admin/books/upload"
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-sm font-semibold text-blue-600"
+                        : "text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                    }
+                  >
+                    Upload Book
+                  </NavLink>
+                </>
+              )}
               <NavLink
                 to="/profile"
                 className="text-sm font-medium text-slate-700 transition hover:text-blue-600"

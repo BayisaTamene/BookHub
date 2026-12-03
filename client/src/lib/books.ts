@@ -1,6 +1,10 @@
 import { api } from "./api";
-import type { ApiSuccess } from "../types/api";
-import type { BookDetails, BooksData } from "../types/books";
+import type { ApiMessageSuccess, ApiSuccess } from "../types/api";
+import type {
+  AdminBooksData,
+  BookDetails,
+  BooksData,
+} from "../types/books";
 
 interface GetBooksParams {
   page?: number;
@@ -50,4 +54,40 @@ export async function uploadBook(
     "/books",
     formData,
   );
+}
+
+export async function getAdminBooks(
+  params: GetBooksParams = {},
+): Promise<ApiSuccess<AdminBooksData>> {
+  const query = new URLSearchParams();
+
+  if (params.page !== undefined) {
+    query.set("page", String(params.page));
+  }
+
+  if (params.limit !== undefined) {
+    query.set("limit", String(params.limit));
+  }
+
+  if (params.category) {
+    query.set("category", params.category);
+  }
+
+  if (params.search) {
+    query.set("search", params.search);
+  }
+
+  const queryString = query.toString();
+
+  return api.get<ApiSuccess<AdminBooksData>>(
+    `/books/admin${queryString ? `?${queryString}` : ""}`,
+  );
+}
+
+export async function publishBook(id: string): Promise<ApiMessageSuccess> {
+  return api.patch<ApiMessageSuccess>(`/books/${id}/publish`, {});
+}
+
+export async function unpublishBook(id: string): Promise<ApiMessageSuccess> {
+  return api.patch<ApiMessageSuccess>(`/books/${id}/unpublish`, {});
 }

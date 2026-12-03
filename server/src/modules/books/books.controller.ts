@@ -22,8 +22,8 @@ export const getBooks = async (
 ): Promise<void> => {
   try {
     // Use validated and transformed query parameters.
-    const { page, limit, category, search } =
-      res.locals.validated.query as BooksQuery;
+    const { page, limit, category, search } = res.locals.validated
+      .query as BooksQuery;
 
     // Calculate how many records to skip for pagination.
     const skip = (page - 1) * limit;
@@ -115,9 +115,7 @@ export const getBooks = async (
     // Remove private storage keys and expose public cover URLs.
     const publicBooks = books.map(({ coverImageKey, ...book }) => ({
       ...book,
-      coverImageUrl: coverImageKey
-        ? `/api/books/${book.id}/cover`
-        : null,
+      coverImageUrl: coverImageKey ? `/api/books/${book.id}/cover` : null,
     }));
 
     res.status(200).json({
@@ -194,11 +192,7 @@ export const getBookById = async (
     }
 
     // Keep internal storage details out of the public response.
-    const {
-      fileKey,
-      coverImageKey,
-      ...publicBook
-    } = book;
+    const { fileKey, coverImageKey, ...publicBook } = book;
 
     res.status(200).json({
       success: true,
@@ -206,9 +200,7 @@ export const getBookById = async (
         book: {
           ...publicBook,
           hasDownloadableFile: Boolean(fileKey && publicBook.fileFormat),
-          coverImageUrl: coverImageKey
-            ? `/api/books/${book.id}/cover`
-            : null,
+          coverImageUrl: coverImageKey ? `/api/books/${book.id}/cover` : null,
         },
       },
     });
@@ -225,7 +217,6 @@ export const createBook = async (
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
-
   // Track both files so they can be cleaned up if creation fails.
   let bookQuarantineKey: string | undefined;
   let coverQuarantineKey: string | undefined;
@@ -304,19 +295,12 @@ export const createBook = async (
       "book",
     );
 
-    if (
-      detectedBookFormat !== "PDF" &&
-      detectedBookFormat !== "EPUB"
-    ) {
+    if (detectedBookFormat !== "PDF" && detectedBookFormat !== "EPUB") {
       throw new AppError("Invalid book file format.", 415);
     }
 
     // Validate the actual content of the optional cover image.
-    let detectedCoverFormat:
-      | "JPEG"
-      | "PNG"
-      | "WEBP"
-      | undefined;
+    let detectedCoverFormat: "JPEG" | "PNG" | "WEBP" | undefined;
 
     if (coverQuarantineKey) {
       const detectedFormat = await validateFileType(
@@ -451,6 +435,263 @@ export const createBook = async (
       return;
     }
 
+    next(error);
+  }
+};
+
+// Retrieve all active books for the administrator catalog.
+export const getAdminBooks = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    // Use the same validated query parameters as the public catalog.
+    const { page, limit, category, search } = res.locals.validated
+      .query as BooksQuery;
+
+    // Calculate the number of records to skip.
+    const skip = (page - 1) * limit;
+
+    // Include both DRAFT and PUBLISHED books, excluding archived and deleted ones.
+    const where = {
+      archivedAt: null,
+      deletedAt: null,
+
+      ...(category && {
+        category: {
+          slug: category,
+        },
+      }),
+
+      ...(search && {
+        OR: [
+          {
+            title: {
+              contains: search,
+              mode: "insensitive" as const,
+            },
+          },
+          {
+            description: {
+              contains: search,
+              mode: "insensitive" as const,
+            },
+          },
+          {
+            authors: {
+              some: {
+                author: {
+                  name: {
+                    contains: search,
+                    mode: "insensitive" as const,
+                  },
+                },
+              },
+            },
+          },
+        ],
+      }),
+    };
+
+    // Retrieve the current page and total matching book count.
+    const [books, totalBooks] = await prisma.$transaction([
+      prisma.book.findMany({
+        where,
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          isbn: true,
+          originalPublishedAt: true,
+          status: true,
+          publishedAt: true,
+          fileFormat: true,
+          createdAt: true,
+          updatedAt: true,
+          coverImageKey: true,
+          category: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+          authors: {
+            select: {
+              author: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      }),
+
+      prisma.book.count({ where }),
+    ]);
+
+    // Calculate pagination information.
+    const totalPages = Math.ceil(totalBooks / limit);
+
+    // Hide the internal cover storage key and expose its API URL.
+    const adminBooks = books.map(({ coverImageKey, ...book }) => ({
+      ...book,
+      coverImageUrl: coverImageKey ? `/api/books/${book.id}/cover` : null,
+    }));
+
+    res.status(200).json({
+      success: true,
+      data: {
+        books: adminBooks,
+        pagination: {
+          page,
+          limit,
+          totalBooks,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Publish a draft book after verifying its stored file.
+export const publishBook = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id } = res.locals.validated.params as z.infer<typeof bookIdSchema>;
+
+    const book = await prisma.book.findFirst({
+      where: {
+        id,
+        archivedAt: null,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        status: true,
+        fileKey: true,
+        fileFormat: true,
+      },
+    });
+
+    if (!book) {
+      throw new AppError("Book not found.", 404);
+    }
+
+    if (book.status !== "DRAFT") {
+      throw new AppError("Only draft books can be published.", 409);
+    }
+
+    if (!book.fileKey || !book.fileFormat) {
+      throw new AppError(
+        "A valid book file is required before publishing.",
+        409,
+      );
+    }
+
+    const fileExists = await storage.exists(book.fileKey);
+
+    if (!fileExists) {
+      throw new AppError(
+        "The stored book file is missing. Upload the file again before publishing.",
+        409,
+      );
+    }
+
+    const result = await prisma.book.updateMany({
+      where: {
+        id: book.id,
+        status: "DRAFT",
+        fileKey: book.fileKey,
+        fileFormat: book.fileFormat,
+        archivedAt: null,
+        deletedAt: null,
+      },
+      data: {
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+        updatedById: req.user!.id,
+      },
+    });
+
+    if (result.count === 0) {
+      throw new AppError(
+        "The book changed before it could be published. Refresh and try again.",
+        409,
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Book published successfully.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Unpublish a published book and return it to draft status.
+export const unpublishBook = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id } = res.locals.validated.params as z.infer<typeof bookIdSchema>;
+
+    const result = await prisma.book.updateMany({
+      where: {
+        id,
+        status: "PUBLISHED",
+        archivedAt: null,
+        deletedAt: null,
+      },
+      data: {
+        status: "DRAFT",
+        publishedAt: null,
+        updatedById: req.user!.id,
+      },
+    });
+
+    if (result.count === 0) {
+      const book = await prisma.book.findFirst({
+        where: {
+          id,
+          archivedAt: null,
+          deletedAt: null,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!book) {
+        throw new AppError("Book not found.", 404);
+      }
+
+      throw new AppError("Only published books can be unpublished.", 409);
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Book unpublished successfully.",
+    });
+  } catch (error) {
     next(error);
   }
 };
