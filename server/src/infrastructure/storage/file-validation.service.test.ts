@@ -38,10 +38,7 @@ const createEpubFixture = (): Buffer => {
   const archive = zipSync(
     {
       // EPUB requires this entry to be first and uncompressed.
-      mimetype: [
-        strToU8("application/epub+zip"),
-        { level: 0 },
-      ],
+      mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
       // Identifies the package document inside the EPUB.
       "META-INF/container.xml": strToU8(
@@ -118,10 +115,7 @@ const createEpubWithoutMimetypeFixture = (): Buffer => {
 const createEpubWithInvalidMimetypeFixture = (): Buffer => {
   const archive = zipSync({
     // First entry, stored without compression, but with incorrect content.
-    mimetype: [
-      strToU8("application/zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/zip"), { level: 0 }],
 
     "META-INF/container.xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -148,10 +142,7 @@ const createEpubWithMimetypeNotFirstFixture = (): Buffer => {
     // This entry deliberately comes before mimetype.
     "notes.txt": strToU8("This entry must not come first."),
 
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     "META-INF/container.xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -207,10 +198,7 @@ const createEpubWithCompressedMimetypeFixture = (): Buffer => {
 const createEpubWithoutContainerFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // The package document exists, but container.xml is missing.
     "EPUB/package.opf": strToU8("<package/>"),
@@ -223,10 +211,7 @@ const createEpubWithoutContainerFixture = (): Buffer => {
 const createEpubWithMalformedContainerFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Deliberately malformed XML: the closing tag is incorrect.
     "META-INF/container.xml": strToU8(
@@ -249,14 +234,39 @@ const createEpubWithMalformedContainerFixture = (): Buffer => {
   return Buffer.from(archive);
 };
 
+// Creates an EPUB-like archive whose container.xml contains a DOCTYPE declaration.
+const createEpubWithDoctypeFixture = (): Buffer => {
+  const archive = zipSync({
+    // Correct first entry, stored without compression.
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
+
+    // The DOCTYPE declaration must be rejected by the XML validator.
+    "META-INF/container.xml": strToU8(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE container>
+      <container
+        xmlns="urn:oasis:names:tc:opendocument:xmlns:container"
+        version="1.0">
+        <rootfiles>
+          <rootfile
+            full-path="EPUB/package.opf"
+            media-type="application/oebps-package+xml"/>
+        </rootfiles>
+      </container>`,
+    ),
+
+    // A valid package document is included.
+    "EPUB/package.opf": strToU8("<package/>"),
+  });
+
+  return Buffer.from(archive);
+};
+
 // Creates an EPUB-like archive with container.xml missing its rootfile.
 const createEpubWithoutRootfileFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Valid XML, but the rootfiles element contains no rootfile.
     "META-INF/container.xml": strToU8(
@@ -279,10 +289,7 @@ const createEpubWithoutRootfileFixture = (): Buffer => {
 const createEpubWithMissingPackagePathFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Valid XML, but rootfile has no full-path attribute.
     "META-INF/container.xml": strToU8(
@@ -308,10 +315,7 @@ const createEpubWithMissingPackagePathFixture = (): Buffer => {
 const createEpubWithPathTraversalFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // The path attempts to escape the EPUB archive's directory structure.
     "META-INF/container.xml": strToU8(
@@ -338,10 +342,7 @@ const createEpubWithPathTraversalFixture = (): Buffer => {
 const createEpubWithUnsafeEntryPathFixture = (): Buffer => {
   const archive = zipSync({
     // Required first EPUB entry.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     "META-INF/container.xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -368,10 +369,7 @@ const createEpubWithUnsafeEntryPathFixture = (): Buffer => {
 // Creates an EPUB containing a Windows drive-qualified archive path.
 const createEpubWithWindowsDrivePathFixture = (): Buffer => {
   const archive = zipSync({
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     "META-INF/container.xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -399,10 +397,7 @@ const createEpubWithWindowsDrivePathFixture = (): Buffer => {
 const createEpubWithAbsolutePackagePathFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // The leading slash makes this an absolute path.
     "META-INF/container.xml": strToU8(
@@ -429,10 +424,7 @@ const createEpubWithAbsolutePackagePathFixture = (): Buffer => {
 const createEpubWithBackslashPathFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Backslashes are invalid in EPUB archive paths.
     "META-INF/container.xml": strToU8(
@@ -459,10 +451,7 @@ const createEpubWithBackslashPathFixture = (): Buffer => {
 const createEpubWithInvalidPackageExtensionFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Points to a .txt file instead of the required .opf package document.
     "META-INF/container.xml": strToU8(
@@ -489,10 +478,7 @@ const createEpubWithInvalidPackageExtensionFixture = (): Buffer => {
 const createEpubWithInvalidPackageMediaTypeFixture = (): Buffer => {
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Declares an incorrect media type for the package document.
     "META-INF/container.xml": strToU8(
@@ -692,10 +678,7 @@ const createEpubWithExcessiveExpandedSizeFixture =
 
       // Feed the data into the compressor incrementally.
       for (let offset = 0; offset < totalBytes; offset += chunkSize) {
-        const currentSize = Math.min(
-          chunkSize,
-          totalBytes - offset,
-        );
+        const currentSize = Math.min(chunkSize, totalBytes - offset);
 
         largeEntry.push(
           buffer.subarray(0, currentSize),
@@ -707,7 +690,7 @@ const createEpubWithExcessiveExpandedSizeFixture =
     });
   };
 
- // Creates a valid EPUB-like archive with a corrupted ZIP end record.
+// Creates a valid EPUB-like archive with a corrupted ZIP end record.
 const createCorruptedEpubFixture = (): Buffer => {
   // Start with a structurally valid EPUB archive.
   const corruptedData = createEpubFixture();
@@ -734,10 +717,7 @@ const createEpubWithOversizedContainerFixture = (): Buffer => {
 
   const archive = zipSync({
     // Correct first entry, stored without compression.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     // Include excessive whitespace inside otherwise valid XML.
     "META-INF/container.xml": strToU8(
@@ -768,10 +748,7 @@ const createEpubWithOversizedMimetypeFixture = (): Buffer => {
 
   const archive = zipSync({
     // The mimetype must remain the first entry and be uncompressed.
-    mimetype: [
-      strToU8(oversizedMimetype),
-      { level: 0 },
-    ],
+    mimetype: [strToU8(oversizedMimetype), { level: 0 }],
 
     // Include valid container metadata.
     "META-INF/container.xml": strToU8(
@@ -812,14 +789,11 @@ const createEpubWithDirectoryPackage = () =>
     "EPUB/package.opf/": new Uint8Array(),
   });
 
-  // Creates an EPUB with a directory entry containing unexpected file data.
+// Creates an EPUB with a directory entry containing unexpected file data.
 const createEpubWithDirectoryDataFixture = (): Buffer => {
   const archive = zipSync({
     // Required first EPUB entry.
-    mimetype: [
-      strToU8("application/epub+zip"),
-      { level: 0 },
-    ],
+    mimetype: [strToU8("application/epub+zip"), { level: 0 }],
 
     "META-INF/container.xml": strToU8(
       `<?xml version="1.0" encoding="UTF-8"?>
@@ -849,19 +823,14 @@ test("rejects unsupported file formats", async () => {
 
   try {
     // Save plain text as a quarantined file.
-    await storage.save(
-      Readable.from(["This is not an image."]),
-      key,
-      { contentType: "text/plain" },
-    );
+    await storage.save(Readable.from(["This is not an image."]), key, {
+      contentType: "text/plain",
+    });
 
     // Verify that the image validator rejects the file.
-    await assert.rejects(
-      validateFileType(key, "image"),
-      {
-        message: "Invalid or unsupported file format.",
-      },
-    );
+    await assert.rejects(validateFileType(key, "image"), {
+      message: "Invalid or unsupported file format.",
+    });
   } finally {
     // Remove the test file, even if an assertion fails.
     await storage.delete(key);
@@ -874,19 +843,14 @@ test("rejects a valid PDF when an image is expected", async () => {
 
   try {
     // Save a genuine PDF file in quarantine.
-    await storage.save(
-      Readable.from([createPdfFixture()]),
-      key,
-      { contentType: "application/pdf" },
-    );
+    await storage.save(Readable.from([createPdfFixture()]), key, {
+      contentType: "application/pdf",
+    });
 
     // Verify that the image validator rejects the PDF.
-    await assert.rejects(
-      validateFileType(key, "image"),
-      {
-        message: "File content does not match the permitted format.",
-      },
-    );
+    await assert.rejects(validateFileType(key, "image"), {
+      message: "File content does not match the permitted format.",
+    });
   } finally {
     // Remove the test file.
     await storage.delete(key);
@@ -899,16 +863,12 @@ test("accepts a valid PNG image", async () => {
 
   try {
     // Save the PNG image in quarantine.
-    await storage.save(
-      Readable.from([createPngFixture()]),
-      key,
-      { contentType: "image/png" },
-    );
+    await storage.save(Readable.from([createPngFixture()]), key, {
+      contentType: "image/png",
+    });
 
     // Verify that the image validator accepts the PNG.
-    await assert.doesNotReject(
-      validateFileType(key, "image"),
-    );
+    await assert.doesNotReject(validateFileType(key, "image"));
   } finally {
     // Remove the test file.
     await storage.delete(key);
@@ -921,16 +881,12 @@ test("accepts a valid PDF book file", async () => {
 
   try {
     // Save the PDF in quarantine.
-    await storage.save(
-      Readable.from([createPdfFixture()]),
-      key,
-      { contentType: "application/pdf" },
-    );
+    await storage.save(Readable.from([createPdfFixture()]), key, {
+      contentType: "application/pdf",
+    });
 
     // Verify that the book validator accepts the PDF.
-    await assert.doesNotReject(
-      validateFileType(key, "book"),
-    );
+    await assert.doesNotReject(validateFileType(key, "book"));
   } finally {
     // Remove the test file.
     await storage.delete(key);
@@ -943,19 +899,14 @@ test("rejects a PDF disguised with an image MIME type", async () => {
 
   try {
     // Save actual PDF content with misleading MIME metadata.
-    await storage.save(
-      Readable.from([createPdfFixture()]),
-      key,
-      { contentType: "image/png" },
-    );
+    await storage.save(Readable.from([createPdfFixture()]), key, {
+      contentType: "image/png",
+    });
 
     // The actual PDF content must still be rejected as an image.
-    await assert.rejects(
-      validateFileType(key, "image"),
-      {
-        message: "File content does not match the permitted format.",
-      },
-    );
+    await assert.rejects(validateFileType(key, "image"), {
+      message: "File content does not match the permitted format.",
+    });
   } finally {
     await storage.delete(key);
   }
@@ -967,16 +918,12 @@ test("accepts a valid EPUB book file", async () => {
 
   try {
     // Save the EPUB archive in quarantine.
-    await storage.save(
-      Readable.from([createEpubFixture()]),
-      key,
-      { contentType: "application/epub+zip" },
-    );
+    await storage.save(Readable.from([createEpubFixture()]), key, {
+      contentType: "application/epub+zip",
+    });
 
     // Verify that the book validator accepts the EPUB.
-    await assert.doesNotReject(
-      validateFileType(key, "book"),
-    );
+    await assert.doesNotReject(validateFileType(key, "book"));
   } finally {
     // Remove the test file.
     await storage.delete(key);
@@ -989,18 +936,14 @@ test("rejects an ordinary ZIP archive as an EPUB", async () => {
 
   try {
     // Save an ordinary ZIP archive in quarantine.
-    await storage.save(
-      Readable.from([createOrdinaryZipFixture()]),
-      key,
-      { contentType: "application/epub+zip" },
-    );
+    await storage.save(Readable.from([createOrdinaryZipFixture()]), key, {
+      contentType: "application/epub+zip",
+    });
 
     // Verify that the EPUB validator rejects the ordinary ZIP.
-    await assert.rejects(
-      validateFileType(key, "book"),
-      {
-        message: "File content does not match the permitted format.",      },
-    );
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "File content does not match the permitted format.",
+    });
   } finally {
     // Remove the test file.
     await storage.delete(key);
@@ -1018,12 +961,9 @@ test("rejects an EPUB missing its mimetype entry", async () => {
       { contentType: "application/epub+zip" },
     );
 
-    await assert.rejects(
-      validateFileType(key, "book"),
-      {
-        message: "File content does not match the permitted format.",
-      },
-    );
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "File content does not match the permitted format.",
+    });
   } finally {
     await storage.delete(key);
   }
@@ -1040,12 +980,9 @@ test("rejects an EPUB with incorrect mimetype content", async () => {
       { contentType: "application/epub+zip" },
     );
 
-    await assert.rejects(
-      validateFileType(key, "book"),
-      {
-        message: "File content does not match the permitted format.",
-      },
-    );
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "File content does not match the permitted format.",
+    });
   } finally {
     await storage.delete(key);
   }
@@ -1084,11 +1021,9 @@ test("rejects an EPUB when mimetype is compressed", async () => {
   assert.equal(fixture.readUInt16LE(8), 8);
 
   try {
-    await storage.save(
-      Readable.from([fixture]),
-      key,
-      { contentType: "application/epub+zip" },
-    );
+    await storage.save(Readable.from([fixture]), key, {
+      contentType: "application/epub+zip",
+    });
 
     await assert.rejects(validateFileType(key, "book"), {
       message: "Invalid EPUB mimetype entry.",
@@ -1127,6 +1062,23 @@ test("rejects an EPUB with malformed container.xml", async () => {
       key,
       { contentType: "application/epub+zip" },
     );
+
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "Invalid EPUB container XML.",
+    });
+  } finally {
+    await storage.delete(key);
+  }
+});
+
+// Rejects an EPUB containing a DOCTYPE declaration in container.xml.
+test("rejects an EPUB containing a DOCTYPE declaration", async () => {
+  const key = `quarantine/${randomUUID()}`;
+
+  try {
+    await storage.save(Readable.from([createEpubWithDoctypeFixture()]), key, {
+      contentType: "application/epub+zip",
+    });
 
     await assert.rejects(validateFileType(key, "book"), {
       message: "Invalid EPUB container XML.",
@@ -1313,9 +1265,7 @@ test("rejects an EPUB that expands beyond the allowed size", async () => {
 
   try {
     await storage.save(
-      Readable.from([
-        await createEpubWithExcessiveExpandedSizeFixture(),
-      ]),
+      Readable.from([await createEpubWithExcessiveExpandedSizeFixture()]),
       key,
       { contentType: "application/epub+zip" },
     );
@@ -1333,11 +1283,9 @@ test("rejects a corrupted EPUB ZIP archive", async () => {
   const key = `quarantine/${randomUUID()}`;
 
   try {
-    await storage.save(
-      Readable.from([createCorruptedEpubFixture()]),
-      key,
-      { contentType: "application/epub+zip" },
-    );
+    await storage.save(Readable.from([createCorruptedEpubFixture()]), key, {
+      contentType: "application/epub+zip",
+    });
 
     await assert.rejects(validateFileType(key, "book"), {
       message: "Invalid EPUB archive.",
@@ -1390,16 +1338,11 @@ test("rejects an EPUB when the package document is a directory", async () => {
   const key = `quarantine/${randomUUID()}`;
 
   try {
-    await storage.save(
-      Readable.from([createEpubWithDirectoryPackage()]),
-      key,
-      { contentType: "application/epub+zip" },
-    );
+    await storage.save(Readable.from([createEpubWithDirectoryPackage()]), key, {
+      contentType: "application/epub+zip",
+    });
 
-    await assert.rejects(
-      validateFileType(key, "book"),
-      { statusCode: 415 },
-    );
+    await assert.rejects(validateFileType(key, "book"), { statusCode: 415 });
   } finally {
     await storage.delete(key);
   }
@@ -1416,10 +1359,9 @@ test("rejects an EPUB directory entry containing unexpected data", async () => {
       { contentType: "application/epub+zip" },
     );
 
-    await assert.rejects(
-      validateFileType(key, "book"),
-      { message: "Invalid EPUB directory entry." },
-    );
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "Invalid EPUB directory entry.",
+    });
   } finally {
     await storage.delete(key);
   }
@@ -1436,10 +1378,9 @@ test("rejects an EPUB with an unsafe archive entry path", async () => {
       { contentType: "application/epub+zip" },
     );
 
-    await assert.rejects(
-      validateFileType(key, "book"),
-      { message: "Unsafe EPUB archive entry path." },
-    );
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "Unsafe EPUB archive entry path.",
+    });
   } finally {
     await storage.delete(key);
   }
@@ -1456,12 +1397,10 @@ test("rejects an EPUB with a Windows drive-qualified archive path", async () => 
       { contentType: "application/epub+zip" },
     );
 
-    await assert.rejects(
-      validateFileType(key, "book"),
-      { message: "Invalid EPUB archive." },
-    );
+    await assert.rejects(validateFileType(key, "book"), {
+      message: "Invalid EPUB archive.",
+    });
   } finally {
     await storage.delete(key);
   }
 });
-

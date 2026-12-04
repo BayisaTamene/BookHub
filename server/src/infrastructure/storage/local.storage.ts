@@ -70,10 +70,7 @@ export class LocalStorage implements StorageService {
       const fileHandle = await open(filePath, "wx");
       fileCreated = true;
 
-      await pipeline(
-        file,
-        fileHandle.createWriteStream({ autoClose: true }),
-      );
+      await pipeline(file, fileHandle.createWriteStream({ autoClose: true }));
     } catch (error) {
       // Remove only the file created by this operation.
       if (fileCreated) {
@@ -84,47 +81,42 @@ export class LocalStorage implements StorageService {
     }
   }
 
- // Move a stored file to another storage location.
-async move(sourceKey: string, destinationKey: string): Promise<void> {
-  const sourcePath = this.resolveKey(sourceKey);
-  const destinationPath = this.resolveKey(destinationKey);
+  // Move a stored file to another storage location.
+  async move(sourceKey: string, destinationKey: string): Promise<void> {
+    const sourcePath = this.resolveKey(sourceKey);
+    const destinationPath = this.resolveKey(destinationKey);
 
-  await this.validateDirectories(sourcePath);
-  await this.validateDirectories(destinationPath);
+    await this.validateDirectories(sourcePath);
+    await this.validateDirectories(destinationPath);
 
-  // Verify that the source is a regular file, not a symbolic link.
-  const sourceInfo = await lstat(sourcePath);
+    // Verify that the source is a regular file, not a symbolic link.
+    const sourceInfo = await lstat(sourcePath);
 
-  if (!sourceInfo.isFile() || sourceInfo.isSymbolicLink()) {
-    throw new Error("Source is not a valid regular file.");
+    if (!sourceInfo.isFile() || sourceInfo.isSymbolicLink()) {
+      throw new Error("Source is not a valid regular file.");
+    }
+
+    // Create a destination hard link without replacing an existing file.
+    await link(sourcePath, destinationPath);
+
+    try {
+      // Remove the original filename after creating the destination.
+      await unlink(sourcePath);
+    } catch (error) {
+      // Roll back the destination link if source removal fails.
+      await unlink(destinationPath).catch(() => undefined);
+      throw error;
+    }
   }
-
-  // Create a destination hard link without replacing an existing file.
-  await link(sourcePath, destinationPath);
-
-  try {
-    // Remove the original filename after creating the destination.
-    await unlink(sourcePath);
-  } catch (error) {
-    // Roll back the destination link if source removal fails.
-    await unlink(destinationPath).catch(() => undefined);
-    throw error;
-  }
-}
 
   // Retrieve a file as a readable stream.
   async read(key: string): Promise<Readable> {
     const filePath = this.resolveKey(key);
-
     await this.validateDirectories(filePath);
-
     const fileHandle = await open(filePath, "r");
 
     try {
-      // Inspect the file through the opened handle.
       const fileInfo = await fileHandle.stat();
-
-      // Inspect the filesystem entry without following a symlink.
       const pathInfo = await lstat(filePath);
 
       if (
@@ -136,7 +128,6 @@ async move(sourceKey: string, destinationKey: string): Promise<void> {
         throw new Error("Stored item is not a valid regular file.");
       }
 
-      // Stream from the already-opened file handle.
       return fileHandle.createReadStream({ autoClose: true });
     } catch (error) {
       await fileHandle.close().catch(() => undefined);
