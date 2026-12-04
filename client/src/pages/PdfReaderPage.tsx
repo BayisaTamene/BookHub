@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -6,6 +5,10 @@ import {
   type PDFDocumentProxy,
   type PDFPageProxy,
 } from "pdfjs-dist";
+import {
+  getReadingProgress,
+  saveReadingProgress,
+} from "../services/readingProgress.service";
 
 // Configure the PDF.js worker before loading PDF documents.
 import "../lib/pdf";
@@ -19,16 +22,22 @@ function PdfReaderPage() {
 
   // Keeps track of the active PDF.js rendering operation.
   // This prevents two rendering operations from using the same canvas.
-  const renderTaskRef = useRef<
-    ReturnType<PDFPageProxy["render"]> | null
-  >(null);
+  const renderTaskRef = useRef<ReturnType<PDFPageProxy["render"]> | null>(null);
 
   // Store the loaded PDF document.
-  const [pdfDocument, setPdfDocument] =
-    useState<PDFDocumentProxy | null>(null);
+  const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
 
   // Track the current page.
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Indicates whether the saved reading position has been checked.
+  const [progressReady, setProgressReady] = useState(false);
+
+  // Tracks whether the user has manually changed the current page.
+  const userChangedPageRef = useRef(false);
+
+  // Stores an error if reading progress cannot be saved.
+  const [progressSaveError, setProgressSaveError] = useState(false);
 
   // Derive the total page count from the loaded PDF.
   const totalPages = pdfDocument?.numPages ?? 0;
@@ -57,6 +66,9 @@ function PdfReaderPage() {
       try {
         setLoading(true);
         setError(null);
+        setProgressReady(false);
+        userChangedPageRef.current = false;
+        setProgressSaveError(false);
         setPdfDocument(null);
         setCurrentPage(1);
         setScale(1.2);
@@ -79,19 +91,40 @@ function PdfReaderPage() {
           );
         }
 
-        // Read the binary PDF response.
         const pdfData = await response.arrayBuffer();
-
-        // Ask PDF.js to process the PDF data.
         loadingTask = getDocument({ data: pdfData });
-
         const loadedDocument = await loadingTask.promise;
 
-        // Ignore the result if this request was cancelled.
-        if (controller.signal.aborted) {
-          return;
+        if (controller.signal.aborted) return;
+
+        // Restore the user's previously saved page, if one exists.
+        let restoredPage = 1;
+
+        try {
+          const result = await getReadingProgress(id);
+
+          if (controller.signal.aborted) return;
+
+          const savedPage = result.data.progress?.currentPage;
+
+          // Only restore a page that exists in this PDF.
+          if (
+            savedPage !== null &&
+            savedPage !== undefined &&
+            Number.isInteger(savedPage) &&
+            savedPage >= 1 &&
+            savedPage <= loadedDocument.numPages
+          ) {
+            restoredPage = savedPage;
+          }
+        } catch {
+          // If progress retrieval fails, open the PDF from page 1.
         }
 
+        if (controller.signal.aborted) return;
+
+        setCurrentPage(restoredPage);
+        setProgressReady(true);
         setPdfDocument(loadedDocument);
       } catch (err) {
         // Aborted requests are expected during cleanup.
@@ -125,7 +158,6 @@ function PdfReaderPage() {
     };
   }, [id]);
 
-  
   // Render the selected page whenever the page or zoom changes.
   useEffect(() => {
     // Capture the current PDF and canvas references.
@@ -193,8 +225,7 @@ function PdfReaderPage() {
         // Ignore errors caused by intentional rendering cancellation.
         if (
           cancelled ||
-          (err instanceof Error &&
-            err.name === "RenderingCancelledException")
+          (err instanceof Error && err.name === "RenderingCancelledException")
         ) {
           return;
         }
@@ -218,6 +249,32 @@ function PdfReaderPage() {
     };
   }, [pdfDocument, currentPage, scale, loading, error]);
 
+  // Save the reading position after the user changes pages.
+  useEffect(() => {
+    if (
+      !id ||
+      !pdfDocument ||
+      loading ||
+      error ||
+      !progressReady ||
+      !userChangedPageRef.current
+    ) {
+      return;
+    }
+
+    // Wait briefly so rapid page changes produce only one save.
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        await saveReadingProgress(id, { currentPage });
+        setProgressSaveError(false);
+      } catch {
+        setProgressSaveError(true);
+      }
+    }, 700);
+
+    // Cancel the pending save if the page changes again or the reader closes.
+    return () => window.clearTimeout(timeoutId);
+  }, [id, currentPage, pdfDocument, loading, error, progressReady]);
 
   return (
     <main className="min-h-screen bg-gray-100 px-4 py-6">
@@ -230,22 +287,16 @@ function PdfReaderPage() {
           &larr; Back to Book Details
         </Link>
 
-        <h1 className="mb-4 text-2xl font-bold text-gray-900">
-          PDF Reader
-        </h1>
+        <h1 className="mb-4 text-2xl font-bold text-gray-900">PDF Reader</h1>
 
         {/* Show a loading message while the PDF is being downloaded. */}
         {loading && (
-          <p className="py-8 text-center text-gray-600">
-            Loading book...
-          </p>
+          <p className="py-8 text-center text-gray-600">Loading book...</p>
         )}
 
         {/* Show an error instead of a broken reader. */}
         {!loading && error && (
-          <p className="rounded-lg bg-red-100 p-4 text-red-700">
-            {error}
-          </p>
+          <p className="rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
         )}
 
         {/* Display reader controls after the PDF has loaded. */}
@@ -255,9 +306,12 @@ function PdfReaderPage() {
               {/* Move to the previous page. */}
               <button
                 type="button"
-                onClick={() =>
-                  setCurrentPage((page) => Math.max(1, page - 1))
-                }
+                onClick={() => {
+                  if (currentPage > 1) {
+                    userChangedPageRef.current = true;
+                    setCurrentPage((page) => Math.max(1, page - 1));
+                  }
+                }}
                 disabled={currentPage <= 1}
                 className="rounded bg-gray-200 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -271,11 +325,12 @@ function PdfReaderPage() {
               {/* Move to the next page. */}
               <button
                 type="button"
-                onClick={() =>
-                  setCurrentPage((page) =>
-                    Math.min(totalPages, page + 1),
-                  )
-                }
+                onClick={() => {
+                  if (currentPage < totalPages) {
+                    userChangedPageRef.current = true;
+                    setCurrentPage((page) => Math.min(totalPages, page + 1));
+                  }
+                }}
                 disabled={currentPage >= totalPages}
                 className="rounded bg-gray-200 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -285,9 +340,7 @@ function PdfReaderPage() {
               {/* Reduce the current zoom level. */}
               <button
                 type="button"
-                onClick={() =>
-                  setScale((value) => Math.max(0.6, value - 0.2))
-                }
+                onClick={() => setScale((value) => Math.max(0.6, value - 0.2))}
                 disabled={scale <= 0.6}
                 className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
               >
@@ -301,15 +354,21 @@ function PdfReaderPage() {
               {/* Increase the current zoom level. */}
               <button
                 type="button"
-                onClick={() =>
-                  setScale((value) => Math.min(2.5, value + 0.2))
-                }
+                onClick={() => setScale((value) => Math.min(2.5, value + 0.2))}
                 disabled={scale >= 2.5}
                 className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
               >
                 Zoom In
               </button>
             </div>
+
+            {/* Reading-progress save warning */}
+            {progressSaveError && (
+              <p className="text-sm text-red-600" role="status">
+                Unable to save your reading progress. Your latest position may
+                not be saved.
+              </p>
+            )}
 
             {/* PDF.js draws the currently selected page here. */}
             <div className="overflow-auto rounded-lg bg-gray-300 p-4">

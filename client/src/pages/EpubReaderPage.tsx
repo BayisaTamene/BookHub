@@ -1,7 +1,11 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import ePub from "@likecoin/epub-ts";
+
+import {
+  getReadingProgress,
+  saveReadingProgress,
+} from "../services/readingProgress.service";
 
 function EpubReaderPage() {
   const { id } = useParams();
@@ -10,28 +14,45 @@ function EpubReaderPage() {
   const readerRef = useRef<HTMLDivElement | null>(null);
 
   // Keep the active rendition available to the reader controls.
-  const renditionRef = useRef<
-    ReturnType<ReturnType<typeof ePub>["renderTo"]> | null
-  >(null);
+  const renditionRef = useRef<ReturnType<
+    ReturnType<typeof ePub>["renderTo"]
+  > | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [readerReady, setReaderReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Indicates whether the saved reading position has been checked.
+  const [progressReady, setProgressReady] = useState(false);
+
+  // Stores the current EPUB reading position.
+  const currentCfiRef = useRef<string | null>(null);
+
+  // Prevents the initial restored position from triggering a save.
+  const isRestoringProgressRef = useRef(false);
+
+  // Tracks whether a valid reading position has been reached.
+  const [progressSaveError, setProgressSaveError] = useState(false);
+
+  // Holds the latest reading location and triggers the save effect.
+  const [currentCfi, setCurrentCfi] = useState<string | null>(null);
+
+  // Tracks whether the user has moved from the initially restored location.
+  const hasUserNavigatedRef = useRef(false);
+
   const [fontSize, setFontSize] = useState(100);
 
-  const [toc, setToc] = useState<
-    ReturnType<typeof ePub>["navigation"]["toc"]
-  >([]);
+  const [toc, setToc] = useState<ReturnType<typeof ePub>["navigation"]["toc"]>(
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
 
     let cancelled = false;
     let book: ReturnType<typeof ePub> | null = null;
-    let rendition: ReturnType<
-      ReturnType<typeof ePub>["renderTo"]
-    > | null = null;
+    let rendition: ReturnType<ReturnType<typeof ePub>["renderTo"]> | null =
+      null;
 
     async function loadEpub() {
       if (!id) {
@@ -44,6 +65,12 @@ function EpubReaderPage() {
         setLoading(true);
         setReaderReady(false);
         setError(null);
+        setProgressReady(false);
+        currentCfiRef.current = null;
+        isRestoringProgressRef.current = true;
+        setProgressSaveError(false);
+        setCurrentCfi(null);
+        hasUserNavigatedRef.current = false;
         setToc([]);
         setFontSize(100);
 
@@ -97,10 +124,45 @@ function EpubReaderPage() {
 
         renditionRef.current = rendition;
 
+        // Track the current reading location whenever EPUB navigation occurs.
+        rendition.on("relocated", (location) => {
+          const nextCfi = location.start.cfi;
+
+          if (!nextCfi) return;
+
+          currentCfiRef.current = nextCfi;
+          setCurrentCfi(nextCfi);
+
+          // The first location event completes the initial restoration.
+          if (isRestoringProgressRef.current) {
+            isRestoringProgressRef.current = false;
+            setProgressReady(true);
+            return;
+          }
+
+          // Later location changes indicate user navigation.
+          hasUserNavigatedRef.current = true;
+        });
+
         rendition.themes.fontSize(`${fontSize}%`);
 
-        // Display the first reading location.
-        await rendition.display();
+        // Retrieve the previously saved EPUB reading position.
+        let savedCfi: string | undefined;
+
+        try {
+          const result = await getReadingProgress(id);
+
+          if (cancelled) return;
+
+          savedCfi = result.data.progress?.currentCfi ?? undefined;
+        } catch {
+          // If progress retrieval fails, open the EPUB from the beginning.
+        }
+
+        if (cancelled) return;
+
+        // Display the saved location, or the beginning if no position exists.
+        await rendition.display(savedCfi);
 
         if (!cancelled) {
           setReaderReady(true);
@@ -141,12 +203,35 @@ function EpubReaderPage() {
     };
   }, [id]);
 
+  // Save the reading position after the user navigates through the EPUB.
+  useEffect(() => {
+    if (
+      !id ||
+      !readerReady ||
+      !progressReady ||
+      !currentCfi ||
+      !hasUserNavigatedRef.current
+    ) {
+      return;
+    }
+
+    // Wait briefly so rapid navigation produces only one save.
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        await saveReadingProgress(id, { currentCfi });
+        setProgressSaveError(false);
+      } catch {
+        setProgressSaveError(true);
+      }
+    }, 700);
+
+    // Cancel the pending save if the location changes again or the reader closes.
+    return () => window.clearTimeout(timeoutId);
+  }, [id, currentCfi, readerReady, progressReady]);
+
   function changeFontSize(amount: number) {
     setFontSize((currentSize) => {
-      const nextSize = Math.min(
-        160,
-        Math.max(80, currentSize + amount),
-      );
+      const nextSize = Math.min(160, Math.max(80, currentSize + amount));
 
       renditionRef.current?.themes.fontSize(`${nextSize}%`);
 
@@ -170,9 +255,7 @@ function EpubReaderPage() {
     if (!rendition) return;
 
     const navigation =
-      direction === "previous"
-        ? rendition.prev()
-        : rendition.next();
+      direction === "previous" ? rendition.prev() : rendition.next();
 
     void navigation.catch(() => {
       setError("Unable to change the reading location.");
@@ -189,34 +272,26 @@ function EpubReaderPage() {
           &larr; Back to Book Details
         </Link>
 
-        <h1 className="mb-4 text-2xl font-bold text-gray-900">
-          EPUB Reader
-        </h1>
+        <h1 className="mb-4 text-2xl font-bold text-gray-900">EPUB Reader</h1>
 
         {loading && (
-          <p className="py-8 text-center text-gray-600">
-            Loading book...
-          </p>
+          <p className="py-8 text-center text-gray-600">Loading book...</p>
         )}
 
         {!loading && error && (
-          <p className="rounded-lg bg-red-100 p-4 text-red-700">
-            {error}
-          </p>
+          <p className="rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
         )}
 
         <div
           className={
-            loading || error
+            error
               ? "hidden"
               : "grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]"
           }
         >
           {/* Table of contents */}
           <aside className="rounded-lg bg-white p-4 shadow-sm">
-            <h2 className="mb-3 font-semibold text-gray-900">
-              Contents
-            </h2>
+            <h2 className="mb-3 font-semibold text-gray-900">Contents</h2>
 
             {toc.length === 0 ? (
               <p className="text-sm text-gray-500">
@@ -268,9 +343,7 @@ function EpubReaderPage() {
                 A-
               </button>
 
-              <span className="text-sm text-gray-700">
-                {fontSize}%
-              </span>
+              <span className="text-sm text-gray-700">{fontSize}%</span>
 
               <button
                 type="button"
@@ -281,6 +354,13 @@ function EpubReaderPage() {
                 A+
               </button>
             </div>
+
+            {progressSaveError && (
+              <p className="mb-3 text-sm text-red-600" role="status">
+                Unable to save your reading progress. Your latest position may
+                not be saved.
+              </p>
+            )}
 
             {/* The EPUB library renders its content inside this element. */}
             <div className="overflow-hidden rounded-lg bg-white p-2 shadow-sm">

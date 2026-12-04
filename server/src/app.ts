@@ -1,4 +1,3 @@
-
 import express from "express";
 import healthRouter from "./modules/health/health.routes.js";
 import notFoundHandler from "./middleware/not-found.middleware.js";
@@ -10,6 +9,7 @@ import { env } from "./config/env.js";
 import { sessionStore } from "./config/session-store.js";
 import { booksRouter } from "./modules/books/books.routes.js";
 import { favoritesRouter } from "./modules/favorites/favorites.routes.js";
+import { readingProgressRouter } from "./modules/reading-progress/reading-progress.routes.js";
 
 const app = express();
 
@@ -29,7 +29,7 @@ app.use(
       sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     },
-  })
+  }),
 );
 
 // Register application routes.
@@ -40,6 +40,8 @@ app.use("/api/categories", categoriesRouter);
 app.use("/api/books", booksRouter);
 
 app.use("/api/favorites", favoritesRouter);
+
+app.use("/api/reading-progress", readingProgressRouter);
 
 app.use("/api/auth", authRouter);
 
