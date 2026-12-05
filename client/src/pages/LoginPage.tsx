@@ -33,8 +33,12 @@ function LoginPage() {
       // Authenticate the user and update the shared AuthContext.
       await login(email, password);
 
-      // Navigate to the home page after successful authentication.
-      navigate("/");
+      // Return to the originally requested page after successful authentication.
+      const destination = location.state as {
+        from?: { pathname?: string };
+      } | null;
+
+      navigate(destination?.from?.pathname ?? "/", { replace: true });
     } catch (error) {
       // Display the backend authentication error.
       setMessage(

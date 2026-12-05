@@ -12,6 +12,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import AdminUploadBookPage from "./pages/AdminUploadBookPage";
 import AdminBooksPage from "./pages/AdminBooksPage";
+import FavoritesPage from "./pages/FavoritesPage";
 
 const PdfReaderPage = lazy(() => import("./pages/PdfReaderPage"));
 const EpubReaderPage = lazy(() => import("./pages/EpubReaderPage"));
@@ -51,6 +52,7 @@ function App() {
           </Route>
 
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import CatalogBookCard from "../components/CatalogBookCard";
 import { getBooks } from "../lib/books";
@@ -9,10 +9,16 @@ import type { BooksData } from "../types/books";
 import type { Category } from "../types/categories";
 
 function ExplorePage() {
+  const [searchParams] = useSearchParams();
+
   // Search and category filter state.
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(
+    () => searchParams.get("q") ?? "",
+  );
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => searchParams.get("category") ?? "",
+  );
 
   // Catalog data and pagination state.
   const [booksData, setBooksData] = useState<BooksData | null>(null);
@@ -56,9 +62,7 @@ function ExplorePage() {
       } catch (err) {
         if (active) {
           setCategoryError(
-            err instanceof Error
-              ? err.message
-              : "Failed to load categories.",
+            err instanceof Error ? err.message : "Failed to load categories.",
           );
         }
       } finally {
@@ -97,9 +101,7 @@ function ExplorePage() {
       } catch (err) {
         if (active) {
           setError(
-            err instanceof Error
-              ? err.message
-              : "Failed to load books.",
+            err instanceof Error ? err.message : "Failed to load books.",
           );
         }
       } finally {
@@ -122,7 +124,6 @@ function ExplorePage() {
   return (
     <main className="min-h-screen bg-gray-50 px-6 py-12">
       <div className="mx-auto max-w-7xl">
-
         {/* Page Heading */}
         <div className="mb-10">
           <h1 className="text-3xl font-bold tracking-tight text-gray-900">
@@ -146,16 +147,12 @@ function ExplorePage() {
 
           <select
             value={selectedCategory}
-            onChange={(event) =>
-              setSelectedCategory(event.target.value)
-            }
+            onChange={(event) => setSelectedCategory(event.target.value)}
             disabled={isCategoriesLoading}
             className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">
-              {isCategoriesLoading
-                ? "Loading categories..."
-                : "All Categories"}
+              {isCategoriesLoading ? "Loading categories..." : "All Categories"}
             </option>
 
             {categories.map((category) => (
@@ -182,14 +179,10 @@ function ExplorePage() {
 
         {/* Books Loading State */}
         {isLoading ? (
-          <p className="py-12 text-center text-gray-500">
-            Loading books...
-          </p>
+          <p className="py-12 text-center text-gray-500">Loading books...</p>
         ) : error ? (
           /* Books Error State */
-          <p className="py-12 text-center text-red-600">
-            {error}
-          </p>
+          <p className="py-12 text-center text-red-600">{error}</p>
         ) : books.length > 0 ? (
           <>
             {/* Books Grid */}
@@ -232,7 +225,6 @@ function ExplorePage() {
             No books found. Try another search or category.
           </p>
         )}
-
       </div>
     </main>
   );

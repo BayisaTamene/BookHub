@@ -79,6 +79,8 @@ function RegisterPage() {
               id="fullName"
               name="fullName"
               type="text"
+              minLength={2}
+              maxLength={100}
               autoComplete="name"
               placeholder="Enter your full name"
               required
@@ -99,6 +101,7 @@ function RegisterPage() {
               name="email"
               type="email"
               autoComplete="email"
+              maxLength={254}
               placeholder="Enter your email"
               required
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
@@ -118,6 +121,8 @@ function RegisterPage() {
               name="password"
               type="password"
               autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
               placeholder="Create a password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -139,6 +144,8 @@ function RegisterPage() {
               name="confirmPassword"
               type="password"
               autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
               placeholder="Confirm your password"
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}

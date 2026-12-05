@@ -1,4 +1,5 @@
-
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import {
   Code2,
   Cpu,
@@ -6,59 +7,63 @@ import {
   BriefcaseBusiness,
   Landmark,
   BookOpen,
-} from 'lucide-react'
+} from "lucide-react";
 
-interface Category {
-  id: number
-  name: string
-  description: string
-  icon: React.ElementType
-}
+import { getCategories } from "../lib/categories";
 
-const categories: Category[] = [
-  {
-    id: 1,
-    name: 'Programming',
-    description: 'Software development and coding',
-    icon: Code2,
-  },
-  {
-    id: 2,
-    name: 'Technology',
-    description: 'Computers and innovation',
-    icon: Cpu,
-  },
-  {
-    id: 3,
-    name: 'Science',
-    description: 'Scientific knowledge and research',
-    icon: FlaskConical,
-  },
-  {
-    id: 4,
-    name: 'Business',
-    description: 'Management and entrepreneurship',
-    icon: BriefcaseBusiness,
-  },
-  {
-    id: 5,
-    name: 'History',
-    description: 'Historical events and civilizations',
-    icon: Landmark,
-  },
-  {
-    id: 6,
-    name: 'Literature',
-    description: 'Novels, poetry and fiction',
-    icon: BookOpen,
-  },
-]
+import type { Category } from "../types/categories";
+
+const categoryIcons: Record<string, typeof BookOpen> = {
+  programming: Code2,
+  "computer science": Code2,
+  technology: Cpu,
+  science: FlaskConical,
+  business: BriefcaseBusiness,
+  history: Landmark,
+  literature: BookOpen,
+};
 
 function Categories() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchCategories() {
+      try {
+        setIsLoading(true);
+        setError("");
+
+        const response = await getCategories();
+
+        if (active) {
+          setCategories(response.data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load categories.",
+          );
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    fetchCategories();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section className="bg-slate-50 px-6 py-20">
       <div className="mx-auto max-w-7xl">
-
         {/* Section heading */}
         <div className="mb-10 text-center">
           <span className="text-sm font-semibold uppercase tracking-wider text-blue-600">
@@ -70,41 +75,53 @@ function Categories() {
           </h2>
 
           <p className="mx-auto mt-3 max-w-xl text-slate-600">
-            Find books across different subjects and discover knowledge
-            that matches your interests.
+            Find books across different subjects and discover knowledge that
+            matches your interests.
           </p>
         </div>
 
-        {/* Categories grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Loading, error, empty and categories states */}
+        {isLoading ? (
+          <p className="py-12 text-center text-gray-500">
+            Loading categories...
+          </p>
+        ) : error ? (
+          <p className="py-12 text-center text-red-600">{error}</p>
+        ) : categories.length === 0 ? (
+          <p className="py-12 text-center text-gray-500">
+            No categories are available yet.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((category) => {
+              const Icon =
+                categoryIcons[category.name.toLowerCase()] ?? BookOpen;
 
-          {categories.map((category) => {
-            const Icon = category.icon
+              return (
+                <Link
+                  key={category.id}
+                  to={`/explore?category=${encodeURIComponent(category.slug)}`}
+                  className="group rounded-xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
+                >
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                    <Icon size={26} strokeWidth={1.8} />
+                  </div>
 
-            return (
-              <article
-                key={category.id}
-                className="group rounded-xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
-              >
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
-                  <Icon size={26} strokeWidth={1.8} />
-                </div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {category.name}
+                  </h3>
 
-                <h3 className="text-lg font-bold text-slate-900">
-                  {category.name}
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  {category.description}
-                </p>
-              </article>
-            )
-          })}
-
-        </div>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {category.description || "Explore books in this subject."}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
-  )
+  );
 }
 
-export default Categories
+export default Categories;

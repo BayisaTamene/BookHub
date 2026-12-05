@@ -98,6 +98,16 @@ function Navbar() {
                 </>
               )}
               <NavLink
+                to="/favorites"
+                className={({ isActive }) =>
+                  isActive
+                    ? "text-sm font-semibold text-blue-600"
+                    : "text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                }
+              >
+                My Favorites
+              </NavLink>
+              <NavLink
                 to="/profile"
                 className="text-sm font-medium text-slate-700 transition hover:text-blue-600"
               >

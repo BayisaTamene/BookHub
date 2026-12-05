@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import { ApiError } from "../lib/api";
 import { getBookById } from "../lib/books";
 import type { BookDetails } from "../types/books";
+import FavoriteButton from "../components/FavoriteButton";
 
 function BookDetailsPage() {
   const { id } = useParams();
@@ -126,9 +127,11 @@ function BookDetailsPage() {
               {book.category.name}
             </span>
 
-            <h1 className="mt-3 text-3xl font-bold text-gray-900">
-              {book.title}
-            </h1>
+            <div className="mt-3 flex items-start justify-between gap-4">
+              <h1 className="text-3xl font-bold text-gray-900">{book.title}</h1>
+
+              <FavoriteButton bookId={book.id} />
+            </div>
 
             <p className="mt-3 text-lg text-gray-600">
               By {authors || "Unknown author"}

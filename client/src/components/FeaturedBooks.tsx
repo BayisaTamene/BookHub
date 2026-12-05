@@ -1,63 +1,69 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
 
-import { Link } from 'react-router'
+import CatalogBookCard from "./CatalogBookCard";
+import { getBooks } from "../lib/books";
 
-interface Book {
-  id: number
-  title: string
-  author: string
-  category: string
-  coverColor: string
-}
-
-const books: Book[] = [
-  {
-    id: 1,
-    title: 'Clean Code',
-    author: 'Robert C. Martin',
-    category: 'Programming',
-    coverColor: 'bg-slate-800',
-  },
-  {
-    id: 2,
-    title: 'Atomic Habits',
-    author: 'James Clear',
-    category: 'Self Development',
-    coverColor: 'bg-emerald-700',
-  },
-  {
-    id: 3,
-    title: 'The Psychology of Money',
-    author: 'Morgan Housel',
-    category: 'Finance',
-    coverColor: 'bg-amber-600',
-  },
-  {
-    id: 4,
-    title: 'Rich Dad Poor Dad',
-    author: 'Robert T. Kiyosaki',
-    category: 'Business',
-    coverColor: 'bg-blue-700',
-  },
-]
+import type { Book } from "../types/books";
 
 function FeaturedBooks() {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchBooks() {
+      try {
+        setIsLoading(true);
+        setError("");
+
+        const response = await getBooks({
+          page: 1,
+          limit: 8,
+        });
+
+        if (active) {
+          setBooks(response.data.books);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load recently added books.",
+          );
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    fetchBooks();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section className="bg-white px-6 py-20">
       <div className="mx-auto max-w-7xl">
-
-        {/* Section heading */}
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <span className="text-sm font-semibold uppercase tracking-wider text-blue-600">
-              Handpicked for you
+              Fresh additions to our library
             </span>
 
             <h2 className="mt-2 text-3xl font-bold text-slate-900">
-              Featured Books
+              Recently Added Books
             </h2>
 
             <p className="mt-3 max-w-xl text-slate-600">
-              Explore some of our selected books and discover something new to read.
+              Discover the latest books added to the BookHub library.
             </p>
           </div>
 
@@ -69,60 +75,26 @@ function FeaturedBooks() {
           </Link>
         </div>
 
-        {/* Books grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {books.map((book) => (
-            <article
-              key={book.id}
-              className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-            >
-              {/* Book cover placeholder */}
-              <div className="flex h-64 items-center justify-center bg-slate-100 p-6">
-                <div
-                  className={`flex h-full w-40 flex-col justify-between rounded-r-lg p-5 text-white shadow-xl ${book.coverColor}`}
-                >
-                  <span className="text-xs font-medium uppercase tracking-widest">
-                    BookHub
-                  </span>
-
-                  <h3 className="text-xl font-bold leading-snug">
-                    {book.title}
-                  </h3>
-
-                  <span className="text-xs">
-                    {book.author}
-                  </span>
-                </div>
-              </div>
-
-              {/* Book information */}
-              <div className="p-5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-                  {book.category}
-                </span>
-
-                <h3 className="mt-2 text-lg font-bold text-slate-900">
-                  {book.title}
-                </h3>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  By {book.author}
-                </p>
-
-                <Link
-                  to="/explore"
-                  className="mt-5 inline-block text-sm font-semibold text-blue-600 transition hover:text-blue-800"
-                >
-                  Explore book →
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-
+        {isLoading ? (
+          <p className="py-12 text-center text-gray-500">
+            Loading recently added books...
+          </p>
+        ) : error ? (
+          <p className="py-12 text-center text-red-600">{error}</p>
+        ) : books.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {books.map((book) => (
+              <CatalogBookCard key={book.id} book={book} />
+            ))}
+          </div>
+        ) : (
+          <p className="py-12 text-center text-gray-500">
+            No published books are available yet.
+          </p>
+        )}
       </div>
     </section>
-  )
+  );
 }
 
-export default FeaturedBooks
+export default FeaturedBooks;
