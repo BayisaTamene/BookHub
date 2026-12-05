@@ -17,7 +17,7 @@ export interface Book {
   description: string | null;
   isbn: string | null;
   originalPublishedAt: string | null;
-  coverImageKey: string | null;
+  coverImageUrl: string | null;
   hasDownloadableFile: boolean;
   category: BookCategory;
   authors: BookAuthor[];

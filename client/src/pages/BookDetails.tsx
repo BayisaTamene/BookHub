@@ -107,10 +107,18 @@ function BookDetailsPage() {
         </Link>
 
         <div className="grid grid-cols-1 gap-10 rounded-2xl bg-white p-8 shadow-sm md:grid-cols-2">
-          <div className="flex min-h-96 items-center justify-center rounded-xl bg-gray-100">
-            <span className="px-6 text-center text-3xl font-bold text-gray-800">
-              {book.title}
-            </span>
+          <div className="flex min-h-96 items-center justify-center overflow-hidden rounded-xl bg-gray-100">
+            {book.coverImageUrl ? (
+              <img
+                src={book.coverImageUrl}
+                alt={`Cover of ${book.title}`}
+                className="h-full max-h-[500px] w-full object-contain"
+              />
+            ) : (
+              <span className="px-6 text-center text-3xl font-bold text-gray-800">
+                {book.title}
+              </span>
+            )}
           </div>
 
           <div>
