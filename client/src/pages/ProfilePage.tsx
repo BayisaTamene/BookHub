@@ -1,30 +1,144 @@
-
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { authApi } from "../lib/auth";
 
 function ProfilePage() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState(user?.name ?? "");
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
 
   // Handle the unlikely case where profile data is unavailable.
   if (!user) {
     return (
       <main className="mx-auto max-w-4xl px-6 py-12">
-        <p className="text-slate-600">
-          Profile information is unavailable.
-        </p>
+        <p className="text-slate-600">Profile information is unavailable.</p>
       </main>
     );
+  }
+
+  const currentUser = user;
+
+  // Enter editing mode with the current saved name.
+  function handleEdit() {
+    setName(currentUser.name);
+    setError("");
+    setSuccess("");
+    setIsEditing(true);
+  }
+
+  // Cancel editing without changing the saved profile.
+  function handleCancel() {
+    setName(currentUser.name);
+    setError("");
+    setIsEditing(false);
+  }
+
+  // Validate and save the updated profile name.
+  async function handleSave(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const trimmedName = name.trim();
+
+    if (trimmedName.length < 2) {
+      setError("Name must contain at least 2 characters.");
+      return;
+    }
+
+    if (trimmedName.length > 100) {
+      setError("Name cannot exceed 100 characters.");
+      return;
+    }
+
+    if (trimmedName === currentUser.name) {
+      setIsEditing(false);
+      setError("");
+      return;
+    }
+
+    setIsSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await updateProfile(trimmedName);
+      setName(trimmedName);
+      setIsEditing(false);
+      setSuccess("Your profile name has been updated successfully.");
+    } catch {
+      setError("Unable to update your profile. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  // Validate and submit a password change.
+  async function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (newPassword.length < 12) {
+      setPasswordError("New password must contain at least 12 characters.");
+      return;
+    }
+
+    if (newPassword.length > 128) {
+      setPasswordError("New password cannot exceed 128 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+
+    if (currentPassword === newPassword) {
+      setPasswordError(
+        "New password must be different from your current password.",
+      );
+      return;
+    }
+
+    setIsChangingPassword(true);
+    setPasswordError("");
+    setPasswordSuccess("");
+
+    try {
+      await authApi.changePassword({
+        currentPassword,
+        newPassword,
+      });
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSuccess("Your password has been changed successfully.");
+    } catch {
+      setPasswordError(
+        "Unable to change your password. Check your current password and try again.",
+      );
+    } finally {
+      setIsChangingPassword(false);
+    }
   }
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
       {/* Page heading */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">
-          My Profile
-        </h1>
+        <h1 className="text-3xl font-bold text-slate-900">My Profile</h1>
 
         <p className="mt-2 text-slate-600">
-          View your BookHub account information.
+          View and manage your BookHub account information.
         </p>
       </div>
 
@@ -40,37 +154,213 @@ function ProfilePage() {
               {user.name}
             </h2>
 
-            <p className="text-sm text-slate-500">
-              {user.role}
+            <p className="text-sm text-slate-500">{user.role}</p>
+          </div>
+        </div>
+
+        {success && (
+          <p
+            role="status"
+            className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
+            {success}
+          </p>
+        )}
+
+        {isEditing ? (
+          <form onSubmit={handleSave} className="space-y-5">
+            <div>
+              <label
+                htmlFor="profile-name"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Full name
+              </label>
+
+              <input
+                id="profile-name"
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                minLength={2}
+                maxLength={100}
+                required
+                disabled={isSaving}
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className="text-sm text-red-600">
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSaving ? "Saving..." : "Save changes"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={isSaving}
+                className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="space-y-5">
+              <div>
+                <h3 className="text-sm font-medium text-slate-500">
+                  Full name
+                </h3>
+
+                <p className="mt-1 text-slate-900">{user.name}</p>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-slate-500">
+                  Email address
+                </h3>
+
+                <p className="mt-1 text-slate-900">{user.email}</p>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-medium text-slate-500">
+                  Account role
+                </h3>
+
+                <p className="mt-1 text-slate-900">{user.role}</p>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-slate-200 pt-5">
+              <button
+                type="button"
+                onClick={handleEdit}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700"
+              >
+                Edit profile
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Change password */}
+      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mb-6">
+          <h2 className="text-xl font-semibold text-slate-900">
+            Change Password
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-600">
+            Update your password to help keep your BookHub account secure.
+          </p>
+        </div>
+
+        {passwordSuccess && (
+          <p
+            role="status"
+            className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
+            {passwordSuccess}
+          </p>
+        )}
+
+        <form onSubmit={handleChangePassword} className="space-y-5">
+          <div>
+            <label
+              htmlFor="current-password"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Current password
+            </label>
+
+            <input
+              id="current-password"
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              maxLength={128}
+              required
+              disabled={isChangingPassword}
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="new-password"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              New password
+            </label>
+
+            <input
+              id="new-password"
+              type="password"
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={isChangingPassword}
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+            />
+
+            <p className="mt-1 text-xs text-slate-500">
+              Use between 12 and 128 characters.
             </p>
           </div>
-        </div>
-
-        <div className="space-y-5">
-          <div>
-            <h3 className="text-sm font-medium text-slate-500">
-              Full name
-            </h3>
-
-            <p className="mt-1 text-slate-900">{user.name}</p>
-          </div>
 
           <div>
-            <h3 className="text-sm font-medium text-slate-500">
-              Email address
-            </h3>
+            <label
+              htmlFor="confirm-password"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Confirm new password
+            </label>
 
-            <p className="mt-1 text-slate-900">{user.email}</p>
+            <input
+              id="confirm-password"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              minLength={12}
+              maxLength={128}
+              required
+              disabled={isChangingPassword}
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+            />
           </div>
 
-          <div>
-            <h3 className="text-sm font-medium text-slate-500">
-              Account role
-            </h3>
+          {passwordError && (
+            <p role="alert" className="text-sm text-red-600">
+              {passwordError}
+            </p>
+          )}
 
-            <p className="mt-1 text-slate-900">{user.role}</p>
-          </div>
-        </div>
+          <button
+            type="submit"
+            disabled={isChangingPassword}
+            className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isChangingPassword ? "Changing password..." : "Change password"}
+          </button>
+        </form>
       </section>
     </main>
   );

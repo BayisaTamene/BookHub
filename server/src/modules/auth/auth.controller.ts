@@ -1,11 +1,7 @@
-
 import type { Request, Response, NextFunction } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
-import {
-  hashPassword,
-  verifyPassword,
-} from "../../utils/password.js";
+import { hashPassword, verifyPassword } from "../../utils/password.js";
 import { env } from "../../config/env.js";
 
 //Registration
@@ -13,7 +9,7 @@ import { env } from "../../config/env.js";
 export const register = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const passwordHash = await hashPassword(req.body.password);
@@ -60,7 +56,7 @@ export const register = async (
 export const login = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     const user = await prisma.user.findUnique({
@@ -129,7 +125,7 @@ export const login = async (
 export const logout = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     // Destroy the user's server-side session.
@@ -161,12 +157,124 @@ export const logout = async (
 export const me = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> => {
   try {
     res.status(200).json({
       success: true,
       data: req.user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+// Update the authenticated user's profile name.
+export const updateProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    // The authenticate middleware must provide the current user.
+    if (!req.user) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+      return;
+    }
+
+    const user = await prisma.user.update({
+      where: {
+        id: req.user.id,
+      },
+      data: {
+        name: req.body.name,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Change the authenticated user's password.
+export const changePassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+      return;
+    }
+
+    const userId = req.user.id;
+    const currentSessionId = req.sessionID;
+
+    // Retrieve the existing password hash.
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+
+    if (!user) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+      return;
+    }
+
+    // Verify the current password before allowing a change.
+    const isCurrentPasswordValid = await verifyPassword(
+      req.body.currentPassword,
+      user.passwordHash,
+    );
+
+    if (!isCurrentPasswordValid) {
+      res.status(400).json({
+        success: false,
+        message: "Current password is incorrect.",
+      });
+      return;
+    }
+
+    // Hash the new password using the existing Argon2id utility.
+    const newPasswordHash = await hashPassword(req.body.newPassword);
+
+    // Update the password and invalidate other sessions atomically.
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { passwordHash: newPasswordHash },
+      });
+
+      await tx.$executeRaw`
+        DELETE FROM "session"
+        WHERE "sess"->>'userId' = ${userId}
+          AND "sid" <> ${currentSessionId}
+      `;
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Password changed successfully.",
     });
   } catch (error) {
     next(error);

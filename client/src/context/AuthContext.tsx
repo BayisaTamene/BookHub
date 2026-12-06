@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -19,6 +18,7 @@ interface AuthContextValue {
   authError: string | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateProfile: (name: string) => Promise<void>;
 }
 
 // Creates the authentication context.
@@ -92,6 +92,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
   }
 
+  // Updates the user's profile and synchronizes the shared authentication state.
+  async function updateProfile(name: string): Promise<void> {
+    const response = await authApi.updateProfile({ name });
+
+    setUser(response.data);
+    setAuthError(null);
+  }
+
   // Makes authentication information available to all child components.
   return (
     <AuthContext.Provider
@@ -102,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         authError,
         login,
         logout,
+        updateProfile,
       }}
     >
       {children}
