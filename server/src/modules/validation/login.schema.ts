@@ -4,6 +4,7 @@ export const loginSchema = z.object({
   email: z
     .string()
     .trim()
+    .toLowerCase()
     .email("Please provide a valid email address.")
     .max(254, "Email cannot exceed 254 characters."),
 
