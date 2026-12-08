@@ -35,6 +35,7 @@
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
     "file-type": "^22.3.0",
     "multer": "^2.5.0",
@@ -43,7 +44,17 @@
     "yauzl": "^3.4.0",
     "zod": "^4.6.7"
   },
+  "overrides": {
+    "prisma": {
+      "@prisma/config": {
+        "effect": "3.22.1"
+      }
+    }
+  },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "argon2@0.45.2": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
   }
 }
