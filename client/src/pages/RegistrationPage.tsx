@@ -11,11 +11,27 @@ function RegisterPage() {
 
   const navigate = useNavigate();
 
+  const passwordRequirements = {
+    minLength: password.length >= 12,
+    maxLength: password.length <= 128,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    specialCharacter: /[^A-Za-z0-9]/.test(password),
+  };
+
+  const isPasswordStrong = Object.values(passwordRequirements).every(Boolean);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     // Prevent submitting while another registration request is in progress.
     if (isSubmitting) return;
+
+    if (!isPasswordStrong) {
+      setMessage("Please ensure your password meets all the requirements.");
+      return;
+    }
 
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
@@ -129,6 +145,61 @@ function RegisterPage() {
               required
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
+          </div>
+
+          <div className="mt-3 space-y-1 text-xs">
+            <p
+              className={
+                passwordRequirements.minLength
+                  ? "text-green-600"
+                  : "text-gray-500"
+              }
+            >
+              ✓ At least 12 characters
+            </p>
+            <p
+              className={
+                passwordRequirements.maxLength
+                  ? "text-green-600"
+                  : "text-gray-500"
+              }
+            >
+              ✓ No more than 128 characters
+            </p>
+            <p
+              className={
+                passwordRequirements.uppercase
+                  ? "text-green-600"
+                  : "text-gray-500"
+              }
+            >
+              ✓ One uppercase letter (A–Z)
+            </p>
+            <p
+              className={
+                passwordRequirements.lowercase
+                  ? "text-green-600"
+                  : "text-gray-500"
+              }
+            >
+              ✓ One lowercase letter (a–z)
+            </p>
+            <p
+              className={
+                passwordRequirements.number ? "text-green-600" : "text-gray-500"
+              }
+            >
+              ✓ One number (0–9)
+            </p>
+            <p
+              className={
+                passwordRequirements.specialCharacter
+                  ? "text-green-600"
+                  : "text-gray-500"
+              }
+            >
+              ✓ One special character (!@#$...)
+            </p>
           </div>
 
           <div>

@@ -18,6 +18,17 @@ function ProfilePage() {
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
 
+  const passwordRequirements = {
+    minLength: newPassword.length >= 12,
+    maxLength: newPassword.length <= 128,
+    uppercase: /[A-Z]/.test(newPassword),
+    lowercase: /[a-z]/.test(newPassword),
+    number: /[0-9]/.test(newPassword),
+    specialCharacter: /[^A-Za-z0-9]/.test(newPassword),
+  };
+
+  const isPasswordStrong = Object.values(passwordRequirements).every(Boolean);
+
   // Handle the unlikely case where profile data is unavailable.
   if (!user) {
     return (
@@ -86,13 +97,10 @@ function ProfilePage() {
   async function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (newPassword.length < 12) {
-      setPasswordError("New password must contain at least 12 characters.");
-      return;
-    }
-
-    if (newPassword.length > 128) {
-      setPasswordError("New password cannot exceed 128 characters.");
+    if (!isPasswordStrong) {
+      setPasswordError(
+        "Password must contain 12–128 characters, including uppercase and lowercase letters, a number, and a special character.",
+      );
       return;
     }
 
@@ -320,9 +328,62 @@ function ProfilePage() {
               className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
             />
 
-            <p className="mt-1 text-xs text-slate-500">
-              Use between 12 and 128 characters.
-            </p>
+            <div className="mt-3 space-y-1 text-xs">
+              <p
+                className={
+                  passwordRequirements.minLength
+                    ? "text-green-600"
+                    : "text-slate-500"
+                }
+              >
+                ✓ At least 12 characters
+              </p>
+              <p
+                className={
+                  passwordRequirements.maxLength
+                    ? "text-green-600"
+                    : "text-slate-500"
+                }
+              >
+                ✓ No more than 128 characters
+              </p>
+              <p
+                className={
+                  passwordRequirements.uppercase
+                    ? "text-green-600"
+                    : "text-slate-500"
+                }
+              >
+                ✓ One uppercase letter (A–Z)
+              </p>
+              <p
+                className={
+                  passwordRequirements.lowercase
+                    ? "text-green-600"
+                    : "text-slate-500"
+                }
+              >
+                ✓ One lowercase letter (a–z)
+              </p>
+              <p
+                className={
+                  passwordRequirements.number
+                    ? "text-green-600"
+                    : "text-slate-500"
+                }
+              >
+                ✓ One number (0–9)
+              </p>
+              <p
+                className={
+                  passwordRequirements.specialCharacter
+                    ? "text-green-600"
+                    : "text-slate-500"
+                }
+              >
+                ✓ One special character (!@#$...)
+              </p>
+            </div>
           </div>
 
           <div>
