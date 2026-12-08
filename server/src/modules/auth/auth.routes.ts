@@ -9,6 +9,10 @@ import {
 } from "./auth.controller.js";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
+import {
+  loginRateLimiter,
+  registrationRateLimiter,
+} from "../../middleware/auth-rate-limit.middleware.js";
 import { registerSchema } from "../validation/register.schema.js";
 import { loginSchema } from "../validation/login.schema.js";
 import { updateProfileSchema } from "../validation/profile.schema.js";
@@ -16,9 +20,14 @@ import { changePasswordSchema } from "../validation/password.schema.js";
 
 const router = Router();
 
-router.post("/register", validate(registerSchema), register);
+router.post(
+  "/register",
+  registrationRateLimiter,
+  validate(registerSchema),
+  register,
+);
 
-router.post("/login", validate(loginSchema), login);
+router.post("/login", loginRateLimiter, validate(loginSchema), login);
 
 router.post("/logout", logout);
 
