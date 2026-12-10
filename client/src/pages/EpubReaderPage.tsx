@@ -21,6 +21,7 @@ function EpubReaderPage() {
   const [loading, setLoading] = useState(true);
   const [readerReady, setReaderReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [navigationError, setNavigationError] = useState<string | null>(null);
 
   // Indicates whether the saved reading position has been checked.
   const [progressReady, setProgressReady] = useState(false);
@@ -31,7 +32,7 @@ function EpubReaderPage() {
   // Prevents the initial restored position from triggering a save.
   const isRestoringProgressRef = useRef(false);
 
-  // Tracks whether a valid reading position has been reached.
+  // Tracks whether a reading-progress save has failed.
   const [progressSaveError, setProgressSaveError] = useState(false);
 
   // Holds the latest reading location and triggers the save effect.
@@ -65,6 +66,7 @@ function EpubReaderPage() {
         setLoading(true);
         setReaderReady(false);
         setError(null);
+        setNavigationError(null);
         setProgressReady(false);
         currentCfiRef.current = null;
         isRestoringProgressRef.current = true;
@@ -161,8 +163,25 @@ function EpubReaderPage() {
 
         if (cancelled) return;
 
-        // Display the saved location, or the beginning if no position exists.
-        await rendition.display(savedCfi);
+        // Restore the saved position, falling back to the beginning
+        // if the saved CFI is no longer valid.
+        try {
+          await rendition.display(savedCfi);
+        } catch {
+          if (cancelled) return;
+
+          if (!savedCfi) {
+            throw new Error("Unable to display this EPUB book.");
+          }
+
+          // Discard the invalid saved position and try the beginning.
+          currentCfiRef.current = null;
+          setCurrentCfi(null);
+          hasUserNavigatedRef.current = false;
+          isRestoringProgressRef.current = true;
+
+          await rendition.display();
+        }
 
         if (!cancelled) {
           setReaderReady(true);
@@ -239,47 +258,72 @@ function EpubReaderPage() {
     });
   }
 
-  function goToChapter(href: string) {
-    const rendition = renditionRef.current;
-
-    if (rendition) {
-      void rendition.display(href).catch(() => {
-        setError("Unable to open the selected chapter.");
-      });
-    }
-  }
-
-  function changePage(direction: "previous" | "next") {
+  async function goToChapter(href: string) {
     const rendition = renditionRef.current;
 
     if (!rendition) return;
 
-    const navigation =
-      direction === "previous" ? rendition.prev() : rendition.next();
+    try {
+      await rendition.display(href);
+      setNavigationError(null);
+    } catch {
+      setNavigationError(
+        "Unable to open the selected chapter. Please try again.",
+      );
+    }
+  }
 
-    void navigation.catch(() => {
-      setError("Unable to change the reading location.");
-    });
+  async function changePage(direction: "previous" | "next") {
+    const rendition = renditionRef.current;
+
+    if (!rendition) return;
+
+    try {
+      if (direction === "previous") {
+        await rendition.prev();
+      } else {
+        await rendition.next();
+      }
+
+      setNavigationError(null);
+    } catch {
+      setNavigationError(
+        "Unable to change the reading location. Please try again.",
+      );
+    }
   }
 
   return (
     <main className="min-h-screen bg-gray-100 px-4 py-6">
       <div className="mx-auto max-w-7xl">
-        <Link
-          to={`/books/${id}`}
-          className="mb-6 inline-block text-sm font-medium text-blue-600 hover:text-blue-800"
-        >
-          &larr; Back to Book Details
-        </Link>
+        {id ? (
+          <Link
+            to={`/books/${id}`}
+            className="mb-6 inline-block text-sm font-medium text-blue-600 hover:text-blue-800"
+          >
+            &larr; Back to Book Details
+          </Link>
+        ) : (
+          <Link
+            to="/explore"
+            className="mb-6 inline-block text-sm font-medium text-blue-600 hover:text-blue-800"
+          >
+            &larr; Back to Explore
+          </Link>
+        )}
 
         <h1 className="mb-4 text-2xl font-bold text-gray-900">EPUB Reader</h1>
 
         {loading && (
-          <p className="py-8 text-center text-gray-600">Loading book...</p>
+          <p role="status" className="py-8 text-center text-gray-600">
+            Loading book...
+          </p>
         )}
 
         {!loading && error && (
-          <p className="rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
+          <p role="alert" className="rounded-lg bg-red-100 p-4 text-red-700">
+            {error}
+          </p>
         )}
 
         <div
@@ -303,8 +347,9 @@ function EpubReaderPage() {
                   <button
                     key={`${item.id}-${item.href}`}
                     type="button"
-                    onClick={() => goToChapter(item.href)}
-                    className="block w-full rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                    onClick={() => void goToChapter(item.href)}
+                    disabled={!readerReady}
+                    className="block w-full rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {item.label}
                   </button>
@@ -318,7 +363,7 @@ function EpubReaderPage() {
             <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-4 shadow-sm">
               <button
                 type="button"
-                onClick={() => changePage("previous")}
+                onClick={() => void changePage("previous")}
                 disabled={!readerReady}
                 className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
               >
@@ -327,7 +372,7 @@ function EpubReaderPage() {
 
               <button
                 type="button"
-                onClick={() => changePage("next")}
+                onClick={() => void changePage("next")}
                 disabled={!readerReady}
                 className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
               >
@@ -354,6 +399,15 @@ function EpubReaderPage() {
                 A+
               </button>
             </div>
+
+            {navigationError && (
+              <p
+                className="mb-3 rounded-lg bg-yellow-100 p-3 text-sm text-yellow-800"
+                role="alert"
+              >
+                {navigationError}
+              </p>
+            )}
 
             {progressSaveError && (
               <p className="mb-3 text-sm text-red-600" role="status">
