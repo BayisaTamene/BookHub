@@ -6,43 +6,69 @@ import { getBookById } from "../lib/books";
 import type { BookDetails } from "../types/books";
 import FavoriteButton from "../components/FavoriteButton";
 
+// Describes a book-loading error and whether retrying can help.
+interface BookLoadError {
+  title: string;
+  message: string;
+  retryable: boolean;
+}
+
 function BookDetailsPage() {
   const { id } = useParams();
 
   const [book, setBook] = useState<BookDetails | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<BookLoadError | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
+  // Fetch book details whenever the ID changes or the user retries.
   useEffect(() => {
     if (!id) {
-      setError("Invalid book ID.");
+      setBook(null);
+      setError({
+        title: "Invalid Book ID",
+        message: "The supplied book ID is invalid.",
+        retryable: false,
+      });
       setLoading(false);
       return;
     }
 
-    const bookId: string = id;
-
+    const bookId = id;
     let cancelled = false;
 
     async function fetchBook() {
-      try {
-        setLoading(true);
-        setError(null);
-        setBook(null);
+      setLoading(true);
+      setError(null);
+      setBook(null);
 
+      try {
         const response = await getBookById(bookId);
+
         if (!cancelled) {
           setBook(response.data.book);
         }
-      } catch (error) {
+      } catch (err) {
         if (cancelled) return;
 
-        if (error instanceof ApiError && error.status === 404) {
-          setError("The book you are looking for does not exist.");
-        } else if (error instanceof ApiError && error.status === 400) {
-          setError("The supplied book ID is invalid.");
+        if (err instanceof ApiError && err.status === 404) {
+          setError({
+            title: "Book Not Found",
+            message: "The book you are looking for does not exist.",
+            retryable: false,
+          });
+        } else if (err instanceof ApiError && err.status === 400) {
+          setError({
+            title: "Invalid Book ID",
+            message: "The supplied book ID is invalid.",
+            retryable: false,
+          });
         } else {
-          setError("Unable to load this book. Please try again later.");
+          setError({
+            title: "Unable to Load Book",
+            message: "Unable to load this book. Please try again later.",
+            retryable: true,
+          });
         }
       } finally {
         if (!cancelled) {
@@ -51,17 +77,20 @@ function BookDetailsPage() {
       }
     }
 
-    fetchBook();
+    void fetchBook();
 
+    // Prevent an outdated request from updating the current page.
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, retryCount]);
 
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6">
-        <p className="text-gray-600">Loading book details...</p>
+        <p role="status" className="text-gray-600">
+          Loading book details...
+        </p>
       </main>
     );
   }
@@ -71,18 +100,26 @@ function BookDetailsPage() {
       <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-gray-900">
-            {error?.includes("does not exist")
-              ? "Book Not Found"
-              : "Unable to Load Book"}
+            {error?.title ?? "Unable to Load Book"}
           </h1>
 
-          <p className="mt-3 text-gray-600">
-            {error || "The requested book could not be found."}
+          <p role="alert" className="mt-3 text-gray-600">
+            {error?.message ?? "The requested book could not be found."}
           </p>
+
+          {error?.retryable && (
+            <button
+              type="button"
+              onClick={() => setRetryCount((current) => current + 1)}
+              className="mt-6 rounded-lg bg-blue-600 px-5 py-3 text-white transition hover:bg-blue-700"
+            >
+              Retry
+            </button>
+          )}
 
           <Link
             to="/explore"
-            className="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-3 text-white transition hover:bg-blue-700"
+            className="mt-6 inline-block rounded-lg border border-gray-300 px-5 py-3 text-gray-700 transition hover:bg-gray-100"
           >
             Back to Explore
           </Link>
