@@ -26,9 +26,11 @@ function AdminBooksPage() {
   const [categoryError, setCategoryError] = useState("");
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [refreshWarning, setRefreshWarning] = useState("");
 
   // Automatically dismiss publication success messages after five seconds.
   useAutoDismiss(successMessage, setSuccessMessage);
+  useAutoDismiss(refreshWarning, setRefreshWarning);
 
   // Tracks which book is currently being published or unpublished.
   const [processingBookId, setProcessingBookId] = useState<string | null>(null);
@@ -149,29 +151,36 @@ function AdminBooksPage() {
     setProcessingBookId(id);
     setActionError("");
     setSuccessMessage("");
+    setRefreshWarning("");
 
     try {
-      // Call the appropriate API based on the administrator's choice.
+      // Perform the publication change.
       const response = isPublishing
         ? await publishBook(id)
         : await unpublishBook(id);
 
+      // The publication change succeeded, so close the dialog.
+      setSelectedBook(null);
       setSuccessMessage(response.message);
 
-      // Refresh the list to display the updated publication status.
-      const updatedData = await getAdminBooks({
-        page,
-        limit: 12,
-        category: selectedCategory || undefined,
-        search: debouncedSearch || undefined,
-      });
+      // Refresh the list separately because the mutation has already succeeded.
+      try {
+        const updatedData = await getAdminBooks({
+          page,
+          limit: 12,
+          category: selectedCategory || undefined,
+          search: debouncedSearch || undefined,
+        });
 
-      setBooksData(updatedData.data);
-
-      // Close the dialog after the publication change succeeds.
-      setSelectedBook(null);
+        setBooksData(updatedData.data);
+      } catch {
+        // Do not report a successful publication as a failed operation.
+        setRefreshWarning(
+          "The publication status changed, but the book list could not be refreshed. Please reload the page.",
+        );
+      }
     } catch (err) {
-      // Keep the dialog available so the administrator can retry.
+      // Keep the dialog available only when the publication request fails.
       setActionError(
         err instanceof Error
           ? err.message
@@ -231,6 +240,11 @@ function AdminBooksPage() {
         {categoryError && (
           <p role="alert" className="mb-4 text-sm text-red-600">
             Could not load categories: {categoryError}
+          </p>
+        )}
+        {refreshWarning && (
+          <p role="alert" className="mb-4 text-sm text-amber-700">
+            {refreshWarning}
           </p>
         )}
         {successMessage && (
