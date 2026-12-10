@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import { z } from "zod";
 
@@ -8,19 +7,20 @@ const envSchema = z.object({
     .enum(["development", "production", "test"])
     .default("development"),
 
-  PORT: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(65535)
-    .default(5000),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
 
   APP_DATABASE_URL: z
     .string()
     .url("APP_DATABASE_URL must be a valid database URL"),
   SESSION_SECRET: z
-      .string()
-      .min(32, "SESSION_SECRET must contain at least 32 characters."),
+    .string()
+    .min(32, "SESSION_SECRET must contain at least 32 characters."),
+
+  RESEND_API_KEY: z.string().min(1, "RESEND_API_KEY is required."),
+
+  EMAIL_FROM: z.string().min(1, "EMAIL_FROM is required."),
+
+  CLIENT_URL: z.string().url("CLIENT_URL must be a valid URL."),
 });
 
 // Validate the environment variables.

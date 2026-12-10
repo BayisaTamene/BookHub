@@ -13,6 +13,8 @@ import AdminRoute from "./components/AdminRoute";
 import AdminUploadBookPage from "./pages/AdminUploadBookPage";
 import AdminBooksPage from "./pages/AdminBooksPage";
 import FavoritesPage from "./pages/FavoritesPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 const PdfReaderPage = lazy(() => import("./pages/PdfReaderPage"));
 const EpubReaderPage = lazy(() => import("./pages/EpubReaderPage"));
@@ -42,6 +44,8 @@ function App() {
         />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminRoute />}>
             <Route

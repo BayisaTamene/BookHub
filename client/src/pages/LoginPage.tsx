@@ -12,7 +12,7 @@ function LoginPage() {
   const location = useLocation();
 
   // Read the success message passed from the registration page.
-  const registrationMessage = (location.state as { message?: string } | null)
+  const navigationMessage = (location.state as { message?: string } | null)
     ?.message;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -102,9 +102,18 @@ function LoginPage() {
             />
           </div>
 
-          {registrationMessage && (
+          <div className="text-right">
+            <Link
+              to="/forgot-password"
+              className="text-sm font-medium text-blue-600 hover:text-blue-800"
+            >
+              Forgot Password?
+            </Link>
+          </div>
+
+          {navigationMessage && (
             <p role="status" className="text-sm text-green-600">
-              {registrationMessage}
+              {navigationMessage}
             </p>
           )}
 

@@ -13,6 +13,13 @@ import { readingProgressRouter } from "./modules/reading-progress/reading-progre
 
 const app = express();
 
+// Prevent sensitive URL parameters, including password-reset tokens,
+// from being sent to other websites through the Referer header.
+app.use((_req, res, next) => {
+  res.setHeader("Referrer-Policy", "no-referrer");
+  next();
+});
+
 // Limit JSON request bodies to prevent unnecessarily large payloads.
 app.use(express.json({ limit: "100kb" }));
 // Configure server-managed sessions.

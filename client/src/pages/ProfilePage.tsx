@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
+
 import { useAuth } from "../context/AuthContext";
 import { authApi } from "../lib/auth";
 
 function ProfilePage() {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, clearAuth } = useAuth();
+  const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(user?.name ?? "");
@@ -17,6 +20,9 @@ function ProfilePage() {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
+
+  // Keep the password-change form hidden until the user requests it.
+  const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
 
   const passwordRequirements = {
     minLength: newPassword.length >= 12,
@@ -125,11 +131,17 @@ function ProfilePage() {
         currentPassword,
         newPassword,
       });
+      // Clear frontend authentication after the backend invalidates all sessions.
+      clearAuth();
 
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setPasswordSuccess("Your password has been changed successfully.");
+      // Redirect to login and explain why a new sign-in is required.
+      navigate("/login", {
+        replace: true,
+        state: {
+          message:
+            "Your password has been changed successfully. Please sign in again.",
+        },
+      });
     } catch {
       setPasswordError(
         "Unable to change your password. Check your current password and try again.",
@@ -285,143 +297,181 @@ function ProfilePage() {
           </p>
         )}
 
-        <form onSubmit={handleChangePassword} className="space-y-5">
-          <div>
-            <label
-              htmlFor="current-password"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Current password
-            </label>
-
-            <input
-              id="current-password"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(event) => setCurrentPassword(event.target.value)}
-              maxLength={128}
-              required
-              disabled={isChangingPassword}
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="new-password"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              New password
-            </label>
-
-            <input
-              id="new-password"
-              type="password"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(event) => setNewPassword(event.target.value)}
-              minLength={12}
-              maxLength={128}
-              required
-              disabled={isChangingPassword}
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-            />
-
-            <div className="mt-3 space-y-1 text-xs">
-              <p
-                className={
-                  passwordRequirements.minLength
-                    ? "text-green-600"
-                    : "text-slate-500"
-                }
-              >
-                ✓ At least 12 characters
-              </p>
-              <p
-                className={
-                  passwordRequirements.maxLength
-                    ? "text-green-600"
-                    : "text-slate-500"
-                }
-              >
-                ✓ No more than 128 characters
-              </p>
-              <p
-                className={
-                  passwordRequirements.uppercase
-                    ? "text-green-600"
-                    : "text-slate-500"
-                }
-              >
-                ✓ One uppercase letter (A–Z)
-              </p>
-              <p
-                className={
-                  passwordRequirements.lowercase
-                    ? "text-green-600"
-                    : "text-slate-500"
-                }
-              >
-                ✓ One lowercase letter (a–z)
-              </p>
-              <p
-                className={
-                  passwordRequirements.number
-                    ? "text-green-600"
-                    : "text-slate-500"
-                }
-              >
-                ✓ One number (0–9)
-              </p>
-              <p
-                className={
-                  passwordRequirements.specialCharacter
-                    ? "text-green-600"
-                    : "text-slate-500"
-                }
-              >
-                ✓ One special character (!@#$...)
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="confirm-password"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Confirm new password
-            </label>
-
-            <input
-              id="confirm-password"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              minLength={12}
-              maxLength={128}
-              required
-              disabled={isChangingPassword}
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
-            />
-          </div>
-
-          {passwordError && (
-            <p role="alert" className="text-sm text-red-600">
-              {passwordError}
-            </p>
-          )}
-
+        {!isPasswordFormOpen ? (
+          // Keep the password form hidden until requested.
           <button
-            type="submit"
-            disabled={isChangingPassword}
-            className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            type="button"
+            onClick={() => {
+              setPasswordError("");
+              setIsPasswordFormOpen(true);
+            }}
+            className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700"
           >
-            {isChangingPassword ? "Changing password..." : "Change password"}
+            Change Password
           </button>
-        </form>
+        ) : (
+          <form onSubmit={handleChangePassword} className="space-y-5">
+            {/* Keep all three existing password inputs and validation here. */}
+
+            {/* Current password */}
+            <div>
+              <label
+                htmlFor="current-password"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Current password
+              </label>
+
+              <input
+                id="current-password"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+                maxLength={128}
+                required
+                disabled={isChangingPassword}
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              />
+            </div>
+
+            {/* New password */}
+            <div>
+              <label
+                htmlFor="new-password"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                New password
+              </label>
+
+              <input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                minLength={12}
+                maxLength={128}
+                required
+                disabled={isChangingPassword}
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              />
+
+              <div className="mt-3 space-y-1 text-xs">
+                <p
+                  className={
+                    passwordRequirements.minLength
+                      ? "text-green-600"
+                      : "text-slate-500"
+                  }
+                >
+                  ✓ At least 12 characters
+                </p>
+                <p
+                  className={
+                    passwordRequirements.maxLength
+                      ? "text-green-600"
+                      : "text-slate-500"
+                  }
+                >
+                  ✓ No more than 128 characters
+                </p>
+                <p
+                  className={
+                    passwordRequirements.uppercase
+                      ? "text-green-600"
+                      : "text-slate-500"
+                  }
+                >
+                  ✓ One uppercase letter (A–Z)
+                </p>
+                <p
+                  className={
+                    passwordRequirements.lowercase
+                      ? "text-green-600"
+                      : "text-slate-500"
+                  }
+                >
+                  ✓ One lowercase letter (a–z)
+                </p>
+                <p
+                  className={
+                    passwordRequirements.number
+                      ? "text-green-600"
+                      : "text-slate-500"
+                  }
+                >
+                  ✓ One number (0–9)
+                </p>
+                <p
+                  className={
+                    passwordRequirements.specialCharacter
+                      ? "text-green-600"
+                      : "text-slate-500"
+                  }
+                >
+                  ✓ One special character (!@#$...)
+                </p>
+              </div>
+            </div>
+
+            {/* Confirm new password */}
+            <div>
+              <label
+                htmlFor="confirm-password"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Confirm new password
+              </label>
+
+              <input
+                id="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                minLength={12}
+                maxLength={128}
+                required
+                disabled={isChangingPassword}
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              />
+            </div>
+
+            {passwordError && (
+              <p role="alert" className="text-sm text-red-600">
+                {passwordError}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                disabled={isChangingPassword}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isChangingPassword
+                  ? "Changing password..."
+                  : "Save new password"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPassword("");
+                  setNewPassword("");
+                  setConfirmPassword("");
+                  setPasswordError("");
+                  setIsPasswordFormOpen(false);
+                }}
+                disabled={isChangingPassword}
+                className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
       </section>
     </main>
   );

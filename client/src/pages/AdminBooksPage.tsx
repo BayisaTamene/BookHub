@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 import { getAdminBooks, publishBook, unpublishBook } from "../lib/books";
 import { getCategories } from "../lib/categories";
+import ConfirmDialog from "../components/ConfirmDialog";
+import useAutoDismiss from "../hooks/useAutoDismiss";
 
 import type { AdminBooksData } from "../types/books";
 import type { Category } from "../types/categories";
@@ -25,8 +27,18 @@ function AdminBooksPage() {
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  // Automatically dismiss publication success messages after five seconds.
+  useAutoDismiss(successMessage, setSuccessMessage);
+
   // Tracks which book is currently being published or unpublished.
   const [processingBookId, setProcessingBookId] = useState<string | null>(null);
+
+  // Stores the book selected for publication changes and the intended action.
+  // The confirmation dialog uses this information to determine what to display and execute.
+  const [selectedBook, setSelectedBook] = useState<{
+    id: string;
+    action: "publish" | "unpublish";
+  } | null>(null);
 
   // Delay search requests until the administrator stops typing.
   useEffect(() => {
@@ -113,25 +125,33 @@ function AdminBooksPage() {
   }, [page, selectedCategory, debouncedSearch]);
 
   // Publish or unpublish a book.
-  async function handlePublicationChange(
+  // Opens the confirmation dialog before changing a book's publication status.
+  function handlePublicationChange(
     id: string,
     currentStatus: "DRAFT" | "PUBLISHED",
   ) {
-    const isPublishing = currentStatus === "DRAFT";
+    // Determine the intended action from the book's current status.
+    const action = currentStatus === "DRAFT" ? "publish" : "unpublish";
 
-    const confirmed = window.confirm(
-      isPublishing
-        ? "Are you sure you want to publish this book?"
-        : "Are you sure you want to unpublish this book?",
-    );
+    // Store the selected book and action for the confirmation dialog.
+    setSelectedBook({ id, action });
+  }
 
-    if (!confirmed) return;
+  // Executes the publication change after the administrator confirms.
+  async function confirmPublicationChange() {
+    // Stop if no book has been selected for a publication change.
+    if (!selectedBook) return;
 
+    const { id, action } = selectedBook;
+    const isPublishing = action === "publish";
+
+    // Track the ongoing request and clear previous feedback.
     setProcessingBookId(id);
     setActionError("");
     setSuccessMessage("");
 
     try {
+      // Call the appropriate API based on the administrator's choice.
       const response = isPublishing
         ? await publishBook(id)
         : await unpublishBook(id);
@@ -147,13 +167,18 @@ function AdminBooksPage() {
       });
 
       setBooksData(updatedData.data);
+
+      // Close the dialog after the publication change succeeds.
+      setSelectedBook(null);
     } catch (err) {
+      // Keep the dialog available so the administrator can retry.
       setActionError(
         err instanceof Error
           ? err.message
           : "The publication status could not be changed.",
       );
     } finally {
+      // Clear the processing state regardless of the request outcome.
       setProcessingBookId(null);
     }
   }
@@ -208,13 +233,6 @@ function AdminBooksPage() {
             Could not load categories: {categoryError}
           </p>
         )}
-
-        {actionError && (
-          <p role="alert" className="mb-4 text-sm text-red-600">
-            {actionError}
-          </p>
-        )}
-
         {successMessage && (
           <p role="status" className="mb-4 text-sm text-green-700">
             {successMessage}
@@ -369,6 +387,31 @@ function AdminBooksPage() {
           </div>
         )}
       </div>
+
+      {/* Confirmation dialog for publishing and unpublishing books. */}
+      <ConfirmDialog
+        isOpen={selectedBook !== null}
+        title={
+          selectedBook?.action === "publish"
+            ? "Confirm Publication"
+            : "Confirm Unpublication"
+        }
+        message={
+          selectedBook?.action === "publish"
+            ? "Are you sure you want to publish this book? It will become available to readers."
+            : "Are you sure you want to unpublish this book? It will no longer be available in the public catalog."
+        }
+        confirmLabel={
+          selectedBook?.action === "publish" ? "Publish Book" : "Unpublish Book"
+        }
+        confirmVariant={
+          selectedBook?.action === "publish" ? "primary" : "danger"
+        }
+        isConfirming={processingBookId !== null}
+        error={actionError}
+        onConfirm={confirmPublicationChange}
+        onCancel={() => setSelectedBook(null)}
+      />
     </main>
   );
 }

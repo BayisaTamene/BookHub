@@ -1,0 +1,195 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { api } from "../lib/api";
+
+interface ResetPasswordResponse {
+  success: boolean;
+  message: string;
+}
+
+function ResetPasswordPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Capture the reset token before removing it from the URL.
+  const [token] = useState(() => searchParams.get("token") ?? "");
+
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const navigate = useNavigate();
+
+  // Remove the sensitive token from the browser URL after capturing it.
+  useEffect(() => {
+    if (!searchParams.has("token")) return;
+
+    const cleanedParams = new URLSearchParams(searchParams);
+    cleanedParams.delete("token");
+
+    setSearchParams(cleanedParams, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  // Read the one-time token supplied in the password-reset email.
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
+    const formData = new FormData(event.currentTarget);
+    const newPassword = formData.get("newPassword") as string;
+    const confirmPassword = formData.get("confirmPassword") as string;
+
+    setMessage("");
+    setError("");
+
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await api.post<ResetPasswordResponse>(
+        "/auth/reset-password",
+        { token, newPassword },
+      );
+
+      setMessage(response.message);
+
+      // Return to login after the password has been successfully reset.
+      navigate("/login", {
+        replace: true,
+        state: { message: response.message },
+      });
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to reset your password. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  if (!token) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
+        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
+          <h1 className="text-2xl font-bold text-gray-900">
+            Invalid Reset Link
+          </h1>
+
+          <p className="mt-3 text-gray-600">
+            This password-reset link is missing its token. Please request a new
+            one.
+          </p>
+
+          <Link
+            to="/forgot-password"
+            className="mt-6 inline-block font-semibold text-blue-600 hover:text-blue-800"
+          >
+            Request a New Reset Link
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
+        <div className="mb-8 text-center">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Reset Your Password
+          </h1>
+
+          <p className="mt-2 text-gray-600">
+            Choose a new password for your BookHub account.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label
+              htmlFor="newPassword"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
+              New Password
+            </label>
+
+            <input
+              id="newPassword"
+              name="newPassword"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+
+            <p className="mt-2 text-xs text-gray-500">
+              Use 12–128 characters with uppercase, lowercase, a number, and a
+              special character.
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="confirmPassword"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
+              Confirm New Password
+            </label>
+
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              minLength={12}
+              maxLength={128}
+              required
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+
+          {message && (
+            <p role="status" className="text-sm text-green-600">
+              {message}
+            </p>
+          )}
+
+          {error && (
+            <p role="alert" className="text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmitting ? "Resetting..." : "Reset Password"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-gray-600">
+          Remember your password?{" "}
+          <Link
+            to="/login"
+            className="font-semibold text-blue-600 hover:text-blue-800"
+          >
+            Sign In
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export default ResetPasswordPage;

@@ -42,6 +42,8 @@ model User {
   booksCreated    Book[]            @relation("BookCreatedBy")
   booksUpdated    Book[]            @relation("BookUpdatedBy")
 
+  passwordResetToken PasswordResetToken?
+
   @@index([email])
   @@map("users")
 }
@@ -148,4 +150,17 @@ model ReadingProgress {
 
   @@unique([userId, bookId])
   @@map("reading_progress")
+}
+
+// Stores one active, time-limited password-reset token per user.
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
 }

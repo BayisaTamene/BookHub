@@ -88,3 +88,21 @@ export const registrationRateLimiter = createAuthRateLimiter({
     message: "Too many registration attempts. Please try again later.",
   },
 });
+
+export const forgotPasswordRateLimiter = createAuthRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: {
+    success: false,
+    message: "Too many password-reset requests. Please try again later.",
+  },
+});
+
+export const resetPasswordRateLimiter = createAuthRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: {
+    success: false,
+    message: "Too many password-reset attempts. Please try again later.",
+  },
+});

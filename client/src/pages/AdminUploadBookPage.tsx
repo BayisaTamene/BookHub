@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { getCategories } from "../lib/categories";
 import { uploadBook } from "../lib/books";
 import type { Category } from "../types/categories";
+import useAutoDismiss from "../hooks/useAutoDismiss";
 
 function AdminUploadBookPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -13,6 +14,10 @@ function AdminUploadBookPage() {
   const [coverFile, setCoverFile] = useState<File | null>(null);
 
   const [successMessage, setSuccessMessage] = useState("");
+
+  // Automatically dismiss upload success messages after five seconds.
+  useAutoDismiss(successMessage, setSuccessMessage);
+
   const [errorMessage, setErrorMessage] = useState("");
 
   // Load available categories when the page opens.

@@ -18,6 +18,7 @@ interface AuthContextValue {
   authError: string | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  clearAuth: () => void;
   updateProfile: (name: string) => Promise<void>;
 }
 
@@ -92,6 +93,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
   }
 
+  // Clears frontend authentication state without making another API request.
+  function clearAuth(): void {
+    setUser(null);
+    setAuthError(null);
+  }
+
   // Updates the user's profile and synchronizes the shared authentication state.
   async function updateProfile(name: string): Promise<void> {
     const response = await authApi.updateProfile({ name });
@@ -110,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         authError,
         login,
         logout,
+        clearAuth,
         updateProfile,
       }}
     >

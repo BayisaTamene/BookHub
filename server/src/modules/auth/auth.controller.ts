@@ -1,4 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
+import { createHash, randomBytes } from "node:crypto";
+import { sendPasswordResetEmail } from "./email.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../config/prisma.js";
 import { hashPassword, verifyPassword } from "../../utils/password.js";
@@ -225,7 +227,6 @@ export const changePassword = async (
     }
 
     const userId = req.user.id;
-    const currentSessionId = req.sessionID;
 
     // Retrieve the existing password hash.
     const user = await prisma.user.findUnique({
@@ -259,6 +260,7 @@ export const changePassword = async (
     const newPasswordHash = await hashPassword(req.body.newPassword);
 
     // Update the password and invalidate other sessions atomically.
+    // Update the password and invalidate all sessions atomically.
     await prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: userId },
@@ -266,15 +268,184 @@ export const changePassword = async (
       });
 
       await tx.$executeRaw`
-        DELETE FROM "session"
-        WHERE "sess"->>'userId' = ${userId}
-          AND "sid" <> ${currentSessionId}
-      `;
+    DELETE FROM "session"
+    WHERE "sess"->>'userId' = ${userId}
+  `;
     });
 
     res.status(200).json({
       success: true,
       message: "Password changed successfully.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Request a password-reset link for an account.
+export const forgotPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const email = req.body.email as string;
+
+    // Always use the same response to prevent account enumeration.
+    const successResponse = {
+      success: true,
+      message:
+        "If an account exists with that email, a password-reset link will be sent.",
+    };
+
+    const user = await prisma.user.findFirst({
+      where: { email },
+      select: { id: true, email: true },
+    });
+
+    // Do not reveal whether the email belongs to a registered account.
+    if (!user) {
+      res.status(200).json(successResponse);
+      return;
+    }
+
+    // Generate a secure, unpredictable 32-byte token.
+    const resetToken = randomBytes(32).toString("hex");
+
+    // Store only the SHA-256 hash, never the original token.
+    const tokenHash = createHash("sha256").update(resetToken).digest("hex");
+
+    // The reset link expires after 30 minutes.
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+    // Replace any previous reset token for this user.
+    await prisma.passwordResetToken.upsert({
+      where: { userId: user.id },
+      create: {
+        userId: user.id,
+        tokenHash,
+        expiresAt,
+      },
+      update: {
+        tokenHash,
+        expiresAt,
+        createdAt: new Date(),
+      },
+    });
+
+    // Construct the frontend reset link.
+    const resetUrl = new URL("/reset-password", env.CLIENT_URL);
+    resetUrl.searchParams.set("token", resetToken);
+
+    // Send the reset link through Resend.
+
+    // Send the reset link through Resend.
+    try {
+      await sendPasswordResetEmail(user.email, resetUrl.toString());
+    } catch {
+      // Remove this token if delivery fails.
+      // Match the hash so a newer reset request is not accidentally deleted.
+      try {
+        await prisma.passwordResetToken.deleteMany({
+          where: {
+            userId: user.id,
+            tokenHash,
+          },
+        });
+      } catch {
+        console.error(
+          "Failed to clean up an undelivered password-reset token.",
+        );
+      }
+
+      // Do not expose email-provider errors or account existence.
+      console.error("Password-reset email delivery failed.");
+    }
+
+    // Keep the response identical for known and unknown email addresses.
+    res.status(200).json(successResponse);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Reset a user's password using a valid, single-use reset token.
+export const resetPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    // Hash the supplied token to locate its database record.
+    const tokenHash = createHash("sha256")
+      .update(req.body.token as string)
+      .digest("hex");
+
+    const now = new Date();
+
+    // Find an unexpired reset token.
+    const resetRecord = await prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+      },
+    });
+
+    if (!resetRecord || resetRecord.expiresAt <= now) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid or expired password-reset link.",
+      });
+      return;
+    }
+
+    // Hash the new password using the existing Argon2id utility.
+    const newPasswordHash = await hashPassword(req.body.newPassword);
+
+    // Consume the token, update the password, and invalidate all sessions
+    // inside one transaction so partial changes cannot be committed.
+    const resetSucceeded = await prisma.$transaction(async (tx) => {
+      const consumedToken = await tx.passwordResetToken.deleteMany({
+        where: {
+          id: resetRecord.id,
+          userId: resetRecord.userId,
+          tokenHash,
+          expiresAt: { gt: new Date() },
+        },
+      });
+
+      // Another request may already have consumed the token.
+      if (consumedToken.count !== 1) {
+        return false;
+      }
+
+      await tx.user.update({
+        where: { id: resetRecord.userId },
+        data: { passwordHash: newPasswordHash },
+      });
+
+      // Invalidate every existing session for this user.
+      await tx.$executeRaw`
+        DELETE FROM "session"
+        WHERE "sess"->>'userId' = ${resetRecord.userId}
+      `;
+
+      return true;
+    });
+
+    if (!resetSucceeded) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid or expired password-reset link.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Password reset successfully. Please log in again.",
     });
   } catch (error) {
     next(error);
