@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import CatalogBookCard from "../components/CatalogBookCard";
@@ -24,6 +24,7 @@ function ExplorePage() {
   const [booksData, setBooksData] = useState<BooksData | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [page, setPage] = useState(1);
+  const [reloadBooks, setReloadBooks] = useState(0);
 
   // Loading and error states.
   const [isLoading, setIsLoading] = useState(true);
@@ -45,49 +46,53 @@ function ExplorePage() {
     setPage(1);
   }, [debouncedSearch, selectedCategory]);
 
-  // Fetch categories from the backend.
-  useEffect(() => {
-    let active = true;
+  // Fetch categories and allow retrying if the request fails.
+  const loadCategories = useCallback(
+    async (isActive: () => boolean = () => true) => {
+      setIsCategoriesLoading(true);
+      setCategoryError("");
 
-    async function fetchCategories() {
       try {
-        setIsCategoriesLoading(true);
-        setCategoryError("");
-
         const response = await getCategories();
 
-        if (active) {
+        if (isActive()) {
           setCategories(response.data);
         }
       } catch (err) {
-        if (active) {
+        if (isActive()) {
           setCategoryError(
             err instanceof Error ? err.message : "Failed to load categories.",
           );
         }
       } finally {
-        if (active) {
+        if (isActive()) {
           setIsCategoriesLoading(false);
         }
       }
-    }
+    },
+    [],
+  );
 
-    fetchCategories();
+  // Fetch categories when the page opens.
+  useEffect(() => {
+    let active = true;
+
+    void loadCategories(() => active);
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadCategories]);
 
-  // Fetch books whenever the page, category, or search changes.
+  // Fetch books whenever the page, category, search, or retry changes.
   useEffect(() => {
     let active = true;
 
     async function fetchBooks() {
-      try {
-        setIsLoading(true);
-        setError("");
+      setIsLoading(true);
+      setError("");
 
+      try {
         const response = await getBooks({
           page,
           limit: 12,
@@ -111,12 +116,17 @@ function ExplorePage() {
       }
     }
 
-    fetchBooks();
+    void fetchBooks();
 
     return () => {
       active = false;
     };
-  }, [page, selectedCategory, debouncedSearch]);
+  }, [page, selectedCategory, debouncedSearch, reloadBooks]);
+
+  // Retry book loading without changing the current filters or page.
+  function handleRetryBooks() {
+    setReloadBooks((current) => current + 1);
+  }
 
   const books = booksData?.books ?? [];
   const pagination = booksData?.pagination;
@@ -163,15 +173,26 @@ function ExplorePage() {
           </select>
         </div>
 
-        {/* Category Loading Error */}
+        {/* Category Loading Error and Retry */}
         {categoryError && (
-          <p className="mb-4 text-sm text-red-600">
-            Could not load categories: {categoryError}
-          </p>
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <p role="alert" className="text-sm text-red-600">
+              Could not load categories: {categoryError}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => void loadCategories()}
+              disabled={isCategoriesLoading}
+              className="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isCategoriesLoading ? "Retrying..." : "Retry"}
+            </button>
+          </div>
         )}
 
-        {/* Books Count */}
-        {pagination && (
+        {/* Books Count: show only results from a successful current request. */}
+        {!isLoading && !error && pagination && (
           <p className="mb-6 text-sm text-gray-600">
             Showing {books.length} of {pagination.totalBooks} books
           </p>
@@ -179,10 +200,24 @@ function ExplorePage() {
 
         {/* Books Loading State */}
         {isLoading ? (
-          <p className="py-12 text-center text-gray-500">Loading books...</p>
+          <p role="status" className="py-12 text-center text-gray-500">
+            Loading books...
+          </p>
         ) : error ? (
-          /* Books Error State */
-          <p className="py-12 text-center text-red-600">{error}</p>
+          /* Books Error State and Retry */
+          <div className="py-12 text-center">
+            <p role="alert" className="text-red-600">
+              Could not load books: {error}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleRetryBooks}
+              className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+            >
+              Retry
+            </button>
+          </div>
         ) : books.length > 0 ? (
           <>
             {/* Books Grid */}
@@ -198,7 +233,7 @@ function ExplorePage() {
                 <button
                   type="button"
                   onClick={() => setPage((currentPage) => currentPage - 1)}
-                  disabled={!pagination.hasPreviousPage}
+                  disabled={!pagination.hasPreviousPage || isLoading}
                   className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
@@ -211,7 +246,7 @@ function ExplorePage() {
                 <button
                   type="button"
                   onClick={() => setPage((currentPage) => currentPage + 1)}
-                  disabled={!pagination.hasNextPage}
+                  disabled={!pagination.hasNextPage || isLoading}
                   className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
