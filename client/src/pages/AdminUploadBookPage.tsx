@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { getCategories } from "../lib/categories";
 import { uploadBook } from "../lib/books";
@@ -7,6 +7,7 @@ import useAutoDismiss from "../hooks/useAutoDismiss";
 
 function AdminUploadBookPage() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryError, setCategoryError] = useState("");
   const [isLoadingCategories, setIsLoadingCategories] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -20,23 +21,27 @@ function AdminUploadBookPage() {
 
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Load available categories when the page opens.
-  useEffect(() => {
-    async function loadCategories() {
-      try {
-        const response = await getCategories();
-        setCategories(response.data);
-      } catch (error) {
-        setErrorMessage(
-          error instanceof Error ? error.message : "Failed to load categories.",
-        );
-      } finally {
-        setIsLoadingCategories(false);
-      }
-    }
+  // Load categories and allow retrying if the request fails.
+  const loadCategories = useCallback(async () => {
+    setIsLoadingCategories(true);
+    setCategoryError("");
 
-    void loadCategories();
+    try {
+      const response = await getCategories();
+      setCategories(response.data);
+    } catch (error) {
+      setCategoryError(
+        error instanceof Error ? error.message : "Failed to load categories.",
+      );
+    } finally {
+      setIsLoadingCategories(false);
+    }
   }, []);
+
+  // Load categories when the page opens.
+  useEffect(() => {
+    void loadCategories();
+  }, [loadCategories]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -175,6 +180,22 @@ function AdminUploadBookPage() {
                 </option>
               ))}
             </select>
+            {categoryError && (
+              <div className="mt-2 flex items-center justify-between gap-4">
+                <p role="alert" className="text-sm text-red-600">
+                  Could not load categories: {categoryError}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => void loadCategories()}
+                  disabled={isLoadingCategories}
+                  className="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isLoadingCategories ? "Retrying..." : "Retry"}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Description */}
