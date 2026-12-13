@@ -51,10 +51,10 @@ function FavoritesPage() {
   const visibleBooks = books.filter((book) => favoriteIds.has(book.id));
 
   return (
-    <main className="min-h-screen bg-gray-50 px-6 py-12">
+    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+          <h1 className="break-words text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
             My Favorites
           </h1>
 
@@ -64,7 +64,7 @@ function FavoritesPage() {
         </div>
 
         {isLoading || isFavoritesLoading ? (
-          <p className="py-12 text-center text-gray-500">
+          <p className="mx-auto max-w-2xl break-words py-12 text-center text-gray-500">
             Loading your favorites...
           </p>
         ) : error ? (

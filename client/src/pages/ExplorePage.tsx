@@ -132,11 +132,11 @@ function ExplorePage() {
   const pagination = booksData?.pagination;
 
   return (
-    <main className="min-h-screen bg-gray-50 px-6 py-12">
+    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-7xl">
         {/* Page Heading */}
         <div className="mb-10">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
             Explore Books
           </h1>
 
@@ -152,14 +152,14 @@ function ExplorePage() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Search by title, description, or author..."
-            className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
 
           <select
             value={selectedCategory}
             onChange={(event) => setSelectedCategory(event.target.value)}
             disabled={isCategoriesLoading}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">
               {isCategoriesLoading ? "Loading categories..." : "All Categories"}
@@ -229,7 +229,7 @@ function ExplorePage() {
 
             {/* Pagination Controls */}
             {pagination && pagination.totalPages > 1 && (
-              <div className="mt-10 flex items-center justify-center gap-6">
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-6">
                 <button
                   type="button"
                   onClick={() => setPage((currentPage) => currentPage - 1)}

@@ -62,7 +62,7 @@ function Categories() {
   }, []);
 
   return (
-    <section className="bg-slate-50 px-6 py-20">
+    <section className="bg-slate-50 px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-7xl">
         {/* Section heading */}
         <div className="mb-10 text-center">
@@ -70,7 +70,7 @@ function Categories() {
             Explore your interests
           </span>
 
-          <h2 className="mt-2 text-3xl font-bold text-slate-900">
+          <h2 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
             Browse by Category
           </h2>
 
@@ -107,11 +107,11 @@ function Categories() {
                     <Icon size={26} strokeWidth={1.8} />
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="break-words text-lg font-bold text-slate-900">
                     {category.name}
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                  <p className="mt-2 break-words text-sm leading-6 text-slate-500">
                     {category.description || "Explore books in this subject."}
                   </p>
                 </Link>

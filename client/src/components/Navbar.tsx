@@ -11,6 +11,7 @@ function Navbar() {
   const [logoutError, setLogoutError] = useState("");
 
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // End the server session and update the shared authentication state.
   async function handleLogout(): Promise<boolean> {
@@ -42,8 +43,30 @@ function Navbar() {
           BookHub
         </NavLink>
 
+        {/* Mobile menu toggle */}
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((previous) => !previous)}
+          aria-label={
+            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:hidden"
+        >
+          {isMenuOpen ? (
+            <span aria-hidden="true" className="text-2xl leading-none">
+              &times;
+            </span>
+          ) : (
+            <span aria-hidden="true" className="text-2xl leading-none">
+              &#9776;
+            </span>
+          )}
+        </button>
+
         {/* Main navigation links */}
-        <div className="flex items-center gap-6">
+        <div className="hidden items-center gap-6 lg:flex">
           <NavLink
             to="/"
             className={({ isActive }) =>
@@ -68,7 +91,7 @@ function Navbar() {
         </div>
 
         {/* Authentication navigation */}
-        <div className="flex items-center gap-4">
+        <div className="hidden items-center gap-4 lg:flex">
           {isLoading ? (
             <span className="text-sm text-slate-500">Checking session...</span>
           ) : authError ? (
@@ -147,6 +170,111 @@ function Navbar() {
           )}
         </div>
       </nav>
+
+      {/* Mobile navigation menu */}
+      {isMenuOpen && (
+        <div
+          id="mobile-navigation"
+          className="absolute left-0 right-0 top-full z-40 border-t border-slate-200 bg-white px-4 py-4 shadow-lg sm:px-6 lg:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            <NavLink
+              to="/"
+              onClick={() => setIsMenuOpen(false)}
+              className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+            >
+              Home
+            </NavLink>
+
+            <NavLink
+              to="/explore"
+              onClick={() => setIsMenuOpen(false)}
+              className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+            >
+              Explore
+            </NavLink>
+
+            <div className="my-2 border-t border-slate-200" />
+
+            {isLoading ? (
+              <p className="px-4 py-3 text-sm text-slate-500">
+                Checking authentication...
+              </p>
+            ) : authError ? (
+              <p role="alert" className="px-4 py-3 text-sm text-red-600">
+                {authError}
+              </p>
+            ) : user ? (
+              <>
+                {user.role === "ADMIN" && (
+                  <>
+                    <NavLink
+                      to="/admin/books"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                    >
+                      Manage Books
+                    </NavLink>
+
+                    <NavLink
+                      to="/admin/books/upload"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                    >
+                      Upload Book
+                    </NavLink>
+                  </>
+                )}
+
+                <NavLink
+                  to="/favorites"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                >
+                  My Favorites
+                </NavLink>
+
+                <NavLink
+                  to="/profile"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                >
+                  Hello, {user.name}
+                </NavLink>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    setIsLogoutDialogOpen(true);
+                  }}
+                  className="min-h-11 rounded-lg px-4 py-3 text-left text-red-600 transition hover:bg-red-50"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink
+                  to="/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                >
+                  Sign In
+                </NavLink>
+
+                <NavLink
+                  to="/register"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                >
+                  Create Account
+                </NavLink>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <ConfirmDialog
         isOpen={isLogoutDialogOpen}

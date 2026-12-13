@@ -1,16 +1,14 @@
-
 export default function Newsletter() {
   return (
-    <section className="bg-indigo-600 px-6 py-20">
+    <section className="bg-indigo-600 px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-4xl text-center">
-
-        <h2 className="mb-4 text-3xl font-bold text-white md:text-4xl">
+        <h2 className="mb-4 text-2xl font-bold text-white sm:text-3xl md:text-4xl">
           Stay Updated with BookHub
         </h2>
 
         <p className="mx-auto mb-8 max-w-2xl text-indigo-100">
-          Subscribe to our newsletter and receive updates
-          about new books, recommendations, and special offers.
+          Subscribe to our newsletter and receive updates about new books,
+          recommendations, and special offers.
         </p>
 
         <form className="mx-auto flex max-w-xl flex-col gap-3 sm:flex-row">
@@ -27,7 +25,6 @@ export default function Newsletter() {
             Subscribe
           </button>
         </form>
-
       </div>
     </section>
   );

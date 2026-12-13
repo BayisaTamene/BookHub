@@ -76,8 +76,8 @@ function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
-        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
+      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
+        <div className="w-full max-w-md rounded-2xl bg-white p-5 text-center shadow-sm sm:p-8">
           <h1 className="text-2xl font-bold text-gray-900">
             Invalid Reset Link
           </h1>
@@ -99,10 +99,10 @@ function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-sm sm:p-8">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="break-words text-2xl font-bold text-gray-900 sm:text-3xl">
             Reset Your Password
           </h1>
 

@@ -302,7 +302,7 @@ function PdfReaderPage() {
         {/* Display reader controls after the PDF has loaded. */}
         {!loading && !error && pdfDocument && (
           <>
-            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-3 shadow-sm sm:p-4">
               {/* Move to the previous page. */}
               <button
                 type="button"
@@ -371,7 +371,7 @@ function PdfReaderPage() {
             )}
 
             {/* PDF.js draws the currently selected page here. */}
-            <div className="overflow-auto rounded-lg bg-gray-300 p-4">
+            <div className="overflow-auto rounded-lg bg-gray-300 p-2 sm:p-4">
               <div className="flex justify-center">
                 <canvas
                   ref={canvasRef}

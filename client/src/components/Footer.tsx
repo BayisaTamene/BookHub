@@ -1,60 +1,59 @@
+import { Link } from "react-router";
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-900 px-6 py-12 text-slate-300">
+    <footer className="bg-slate-900 px-4 py-10 text-slate-300 sm:px-6 sm:py-12">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-
         {/* Brand */}
         <div>
-          <h2 className="mb-4 text-2xl font-bold text-white">
-            BookHub
-          </h2>
+          <h2 className="mb-4 text-2xl font-bold text-white">BookHub</h2>
 
           <p className="max-w-xs text-sm leading-relaxed text-slate-400">
-            Your destination for discovering, exploring,
-            and enjoying great books.
+            Your destination for discovering, exploring, and enjoying great
+            books.
           </p>
         </div>
 
         {/* Quick Links */}
         <div>
-          <h3 className="mb-4 font-semibold text-white">
-            Quick Links
-          </h3>
+          <h3 className="mb-4 font-semibold text-white">Quick Links</h3>
 
           <ul className="space-y-3 text-sm">
-            <li><a href="/" className="transition hover:text-white">Home</a></li>
-            <li><a href="/books" className="transition hover:text-white">Books</a></li>
-            <li><a href="/categories" className="transition hover:text-white">Categories</a></li>
-            <li><a href="/about" className="transition hover:text-white">About Us</a></li>
+            <li>
+              <Link to="/" className="transition hover:text-white">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link to="/explore" className="transition hover:text-white">
+                Books
+              </Link>
+            </li>
+            <li>
+              <Link to="/explore" className="transition hover:text-white">
+                Categories
+              </Link>
+            </li>
           </ul>
         </div>
 
         {/* Support */}
         <div>
-          <h3 className="mb-4 font-semibold text-white">
-            Support
-          </h3>
+          <h3 className="mb-4 font-semibold text-white">Support</h3>
 
-          <ul className="space-y-3 text-sm">
-            <li><a href="/contact" className="transition hover:text-white">Contact Us</a></li>
-            <li><a href="/faq" className="transition hover:text-white">FAQs</a></li>
-            <li><a href="/privacy" className="transition hover:text-white">Privacy Policy</a></li>
-          </ul>
+          <p className="text-sm text-slate-400">
+            Have questions or suggestions? We'd love to hear from you.
+          </p>
         </div>
 
         {/* Contact */}
         <div>
-          <h3 className="mb-4 font-semibold text-white">
-            Get in Touch
-          </h3>
+          <h3 className="mb-4 font-semibold text-white">Get in Touch</h3>
 
           <p className="text-sm text-slate-400">
-            Have questions or suggestions?
-            We'd love to hear from you.
+            Explore BookHub and discover your next favorite book.
           </p>
         </div>
-
       </div>
 
       {/* Copyright */}

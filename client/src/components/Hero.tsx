@@ -1,11 +1,9 @@
-
-import { Link } from 'react-router'
+import { Link } from "react-router";
 
 function Hero() {
   return (
     <section className="overflow-hidden bg-slate-50">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
-
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 md:grid-cols-2 md:py-28">
         {/* Left: Hero content */}
         <div>
           <span className="inline-block rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
@@ -18,8 +16,8 @@ function Hero() {
           </h1>
 
           <p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">
-            Explore a growing digital library of books, discover new ideas,
-            and expand your knowledge. Your next great read starts here.
+            Explore a growing digital library of books, discover new ideas, and
+            expand your knowledge. Your next great read starts here.
           </p>
 
           {/* Book search */}
@@ -49,53 +47,49 @@ function Hero() {
             className="mt-5 inline-flex items-center font-semibold text-blue-600 transition hover:text-blue-800"
           >
             Explore the library
-            <span className="ml-2" aria-hidden="true">→</span>
+            <span className="ml-2" aria-hidden="true">
+              →
+            </span>
           </Link>
         </div>
 
         {/* Right: Decorative book showcase */}
         <div className="relative flex min-h-[360px] items-center justify-center">
-
           <div className="absolute h-72 w-72 rounded-full bg-blue-100 sm:h-96 sm:w-96" />
 
-          <div className="relative flex items-center gap-3">
-
-            <div className="flex h-56 w-36 -rotate-6 flex-col justify-between rounded-r-lg bg-indigo-700 p-5 text-white shadow-xl sm:h-64 sm:w-40">
+          <div className="relative flex items-center gap-1 sm:gap-3">
+            <div className="flex h-48 w-24 -rotate-6 flex-col justify-between rounded-r-lg bg-indigo-700 p-3 text-white shadow-xl sm:h-64 sm:w-40 sm:p-5">
               <span className="text-xs font-medium uppercase tracking-widest">
                 Knowledge
               </span>
-              <span className="text-2xl font-bold">
+              <span className="text-base font-bold sm:text-2xl">
                 The Art of Learning
               </span>
               <span className="text-xs">BOOKHUB COLLECTION</span>
             </div>
 
-            <div className="z-10 flex h-64 w-40 rotate-3 flex-col justify-between rounded-r-lg bg-amber-500 p-5 text-white shadow-2xl sm:h-72 sm:w-48">
+            <div className="z-10 flex h-56 w-28 rotate-3 flex-col justify-between rounded-r-lg bg-amber-500 p-3 text-white shadow-2xl sm:h-72 sm:w-48 sm:p-5">
               <span className="text-xs font-medium uppercase tracking-widest">
                 Explore
               </span>
-              <span className="text-3xl font-bold">
+              <span className="text-lg font-bold sm:text-3xl">
                 Think. Read. Grow.
               </span>
               <span className="text-xs">YOUR DIGITAL LIBRARY</span>
             </div>
 
-            <div className="flex h-52 w-32 -rotate-3 flex-col justify-between rounded-r-lg bg-emerald-700 p-4 text-white shadow-xl sm:h-60 sm:w-36">
+            <div className="flex h-44 w-20 -rotate-3 flex-col justify-between rounded-r-lg bg-emerald-700 p-2 text-white shadow-xl sm:h-60 sm:w-36 sm:p-4">
               <span className="text-xs font-medium uppercase tracking-widest">
                 Discover
               </span>
-              <span className="text-xl font-bold">
-                New Ideas
-              </span>
+              <span className="text-sm font-bold sm:text-xl">New Ideas</span>
               <span className="text-xs">BOOKHUB</span>
             </div>
-
           </div>
         </div>
-
       </div>
     </section>
-  )
+  );
 }
 
-export default Hero
+export default Hero;

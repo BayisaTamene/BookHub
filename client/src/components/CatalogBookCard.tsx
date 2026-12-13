@@ -4,10 +4,7 @@ import type { Book } from "../types/books";
 import FavoriteButton from "./FavoriteButton";
 
 type CatalogBookCardProps = {
-  book: Pick<
-    Book,
-    "id" | "title" | "authors" | "category" | "coverImageUrl"
-  >;
+  book: Pick<Book, "id" | "title" | "authors" | "category" | "coverImageUrl">;
 };
 
 function CatalogBookCard({ book }: CatalogBookCardProps) {
@@ -18,7 +15,7 @@ function CatalogBookCard({ book }: CatalogBookCardProps) {
       <FavoriteButton bookId={book.id} className="bg-white/90 shadow-sm" />
 
       <Link to={`/books/${book.id}`} className="group block">
-        <div className="flex h-56 items-center justify-center overflow-hidden bg-gray-100">
+        <div className="flex h-48 items-center justify-center overflow-hidden bg-gray-100 sm:h-56">
           {book.coverImageUrl ? (
             <img
               src={book.coverImageUrl}
@@ -30,16 +27,18 @@ function CatalogBookCard({ book }: CatalogBookCardProps) {
           )}
         </div>
 
-        <div className="p-5">
-          <p className="mb-2 text-sm font-medium text-blue-600">
+        <div className="p-4 sm:p-5">
+          <p className="mb-2 break-words text-sm font-medium text-blue-600">
             {book.category.name}
           </p>
 
-          <h2 className="mb-2 line-clamp-2 text-lg font-semibold text-gray-900 group-hover:text-blue-600">
+          <h2 className="mb-2 line-clamp-2 break-words text-lg font-semibold text-gray-900 group-hover:text-blue-600">
             {book.title}
           </h2>
 
-          <p className="text-sm text-gray-500">{authors || "Unknown author"}</p>
+          <p className="break-words text-sm text-gray-500">
+            {authors || "Unknown author"}
+          </p>
         </div>
       </Link>
     </article>

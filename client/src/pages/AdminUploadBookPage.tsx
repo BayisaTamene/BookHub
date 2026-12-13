@@ -116,10 +116,12 @@ function AdminUploadBookPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 px-6 py-12">
+    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Upload a Book</h1>
+          <h1 className="break-words text-2xl font-bold text-gray-900 sm:text-3xl">
+            Upload a Book
+          </h1>
 
           <p className="mt-2 text-gray-600">
             Add a new book to the BookHub catalog.
@@ -128,7 +130,7 @@ function AdminUploadBookPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-2xl bg-white p-8 shadow-sm"
+          className="space-y-6 rounded-2xl bg-white p-5 shadow-sm sm:p-8"
         >
           {/* Book title */}
           <div>

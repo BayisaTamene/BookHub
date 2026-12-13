@@ -334,7 +334,7 @@ function EpubReaderPage() {
           }
         >
           {/* Table of contents */}
-          <aside className="rounded-lg bg-white p-4 shadow-sm">
+          <aside className="min-w-0 rounded-lg bg-white p-3 shadow-sm sm:p-4">
             <h2 className="mb-3 font-semibold text-gray-900">Contents</h2>
 
             {toc.length === 0 ? (
@@ -360,7 +360,7 @@ function EpubReaderPage() {
 
           {/* Reading area and controls */}
           <section className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-3 shadow-sm:p-4">
               <button
                 type="button"
                 onClick={() => void changePage("previous")}

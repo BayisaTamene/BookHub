@@ -135,7 +135,7 @@ function BookDetailsPage() {
     : "Not available";
 
   return (
-    <main className="min-h-screen bg-gray-50 px-6 py-12">
+    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
       <div className="mx-auto max-w-5xl">
         <Link
           to="/explore"
@@ -144,8 +144,8 @@ function BookDetailsPage() {
           &larr; Back to Explore
         </Link>
 
-        <div className="grid grid-cols-1 gap-10 rounded-2xl bg-white p-8 shadow-sm md:grid-cols-2">
-          <div className="flex min-h-96 items-center justify-center overflow-hidden rounded-xl bg-gray-100">
+        <div className="grid grid-cols-1 gap-8 rounded-2xl bg-white p-4 shadow-sm sm:gap-10 sm:p-8 md:grid-cols-2">
+          <div className="flex min-h-72 items-center justify-center overflow-hidden rounded-xl bg-gray-100 sm:min-h-96">
             {book.coverImageUrl ? (
               <img
                 src={book.coverImageUrl}
@@ -165,7 +165,9 @@ function BookDetailsPage() {
             </span>
 
             <div className="mt-3 flex items-start justify-between gap-4">
-              <h1 className="text-3xl font-bold text-gray-900">{book.title}</h1>
+              <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900 sm:text-3xl">
+                {book.title}
+              </h1>
 
               <FavoriteButton bookId={book.id} />
             </div>
@@ -197,12 +199,12 @@ function BookDetailsPage() {
 
             {/* Show reading and download actions only when a file is available. */}
             {book.hasDownloadableFile && (
-              <>
+              <div className="mt-8 flex flex-wrap gap-3">
                 {/* Only PDF books use the PDF reader. */}
                 {book.fileFormat === "PDF" && (
                   <Link
                     to={`/books/${book.id}/read`}
-                    className="inline-block rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-blue-600 px-3 py-3 text-center text-sm font-medium text-white hover:bg-blue-700 sm:flex-none sm:px-5"
                   >
                     Read Book
                   </Link>
@@ -212,7 +214,7 @@ function BookDetailsPage() {
                 {book.fileFormat === "EPUB" && (
                   <Link
                     to={`/books/${book.id}/read/epub`}
-                    className="inline-block rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-blue-600 px-3 py-3 text-center text-sm font-medium text-white hover:bg-blue-700 sm:flex-none sm:px-5"
                   >
                     Read Book
                   </Link>
@@ -221,11 +223,11 @@ function BookDetailsPage() {
                 {/* Preserve the existing download functionality. */}
                 <a
                   href={`/api/books/${book.id}/download`}
-                  className="inline-block rounded-lg bg-gray-200 px-5 py-2 text-gray-900 hover:bg-gray-300"
+                  className="inline-flex flex-1 items-center justify-center rounded-lg bg-gray-200 px-3 py-3 text-center text-sm font-medium text-gray-900 hover:bg-gray-300 sm:flex-none sm:px-5"
                 >
                   Download Book
                 </a>
-              </>
+              </div>
             )}
           </div>
         </div>

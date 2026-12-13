@@ -50,7 +50,7 @@ function FeaturedBooks() {
   }, []);
 
   return (
-    <section className="bg-white px-6 py-20">
+    <section className="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -58,7 +58,7 @@ function FeaturedBooks() {
               Fresh additions to our library
             </span>
 
-            <h2 className="mt-2 text-3xl font-bold text-slate-900">
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
               Recently Added Books
             </h2>
 
