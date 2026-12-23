@@ -38,8 +38,10 @@ function ProfilePage() {
   // Handle the unlikely case where profile data is unavailable.
   if (!user) {
     return (
-      <main className="mx-auto max-w-4xl px-6 py-12">
-        <p className="text-slate-600">Profile information is unavailable.</p>
+      <main className="mx-auto max-w-4xl px-6 py-12 dark:bg-slate-950">
+        <p className="text-slate-600 dark:text-slate-300">
+          Profile information is unavailable.
+        </p>{" "}
       </main>
     );
   }
@@ -152,38 +154,42 @@ function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:py-12 dark:bg-slate-950">
       {/* Page heading */}
       <div className="mb-8">
-        <h1 className="break-words text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h1 className="break-words text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">
+          {" "}
           My Profile
         </h1>
 
-        <p className="mt-2 text-slate-600">
+        <p className="mt-2 text-slate-600 dark:text-slate-300">
+          {" "}
           View and manage your BookHub account information.
         </p>
       </div>
 
       {/* Profile information */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-6">
         <div className="mb-6 flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-300">
             {user.name.charAt(0).toUpperCase()}
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-slate-900">
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+              {" "}
               {user.name}
             </h2>
-
-            <p className="text-sm text-slate-500">{user.role}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {user.role}
+            </p>{" "}
           </div>
         </div>
 
         {success && (
           <p
             role="status"
-            className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+            className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700 dark:bg-green-950 dark:text-green-300"
           >
             {success}
           </p>
@@ -194,7 +200,7 @@ function ProfilePage() {
             <div>
               <label
                 htmlFor="profile-name"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Full name
               </label>
@@ -208,12 +214,16 @@ function ProfilePage() {
                 maxLength={100}
                 required
                 disabled={isSaving}
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-blue-900 dark:disabled:bg-slate-700"
               />
             </div>
 
             {error && (
-              <p role="alert" className="text-sm text-red-600">
+              <p
+                role="alert"
+                className="text-sm text-red-600 dark:text-red-400"
+              >
+                {" "}
                 {error}
               </p>
             )}
@@ -231,7 +241,7 @@ function ProfilePage() {
                 type="button"
                 onClick={handleCancel}
                 disabled={isSaving}
-                className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 Cancel
               </button>
@@ -241,31 +251,39 @@ function ProfilePage() {
           <>
             <div className="space-y-5">
               <div>
-                <h3 className="text-sm font-medium text-slate-500">
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                  {" "}
                   Full name
                 </h3>
-
-                <p className="mt-1 break-words text-slate-900">{user.name}</p>
+                <p className="mt-1 break-words text-slate-900 dark:text-slate-100">
+                  {user.name}
+                </p>{" "}
               </div>
 
               <div>
-                <h3 className="text-sm font-medium text-slate-500">
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                  {" "}
                   Email address
                 </h3>
 
-                <p className="mt-1 break-all text-slate-900">{user.email}</p>
+                <p className="mt-1 break-all text-slate-900 dark:text-slate-100">
+                  {user.email}
+                </p>
               </div>
 
               <div>
-                <h3 className="text-sm font-medium text-slate-500">
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                  {" "}
                   Account role
                 </h3>
-
-                <p className="mt-1 text-slate-900">{user.role}</p>
+                <p className="mt-1 text-slate-900 dark:text-slate-100">
+                  {user.role}
+                </p>{" "}
               </div>
             </div>
 
-            <div className="mt-6 border-t border-slate-200 pt-5">
+            <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-700">
+              {" "}
               <button
                 type="button"
                 onClick={handleEdit}
@@ -279,26 +297,27 @@ function ProfilePage() {
       </section>
 
       {/* Change password */}
-      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-6">
+        {" "}
         <div className="mb-6">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
+            {" "}
             Change Password
           </h2>
 
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            {" "}
             Update your password to help keep your BookHub account secure.
           </p>
         </div>
-
         {passwordSuccess && (
           <p
             role="status"
-            className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700"
+            className="mb-5 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700 dark:bg-green-950 dark:text-green-300"
           >
             {passwordSuccess}
           </p>
         )}
-
         {!isPasswordFormOpen ? (
           // Keep the password form hidden until requested.
           <button
@@ -319,7 +338,7 @@ function ProfilePage() {
             <div>
               <label
                 htmlFor="current-password"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Current password
               </label>
@@ -333,7 +352,7 @@ function ProfilePage() {
                 maxLength={128}
                 required
                 disabled={isChangingPassword}
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-blue-900 dark:disabled:bg-slate-700"
               />
             </div>
 
@@ -341,7 +360,7 @@ function ProfilePage() {
             <div>
               <label
                 htmlFor="new-password"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 New password
               </label>
@@ -356,15 +375,15 @@ function ProfilePage() {
                 maxLength={128}
                 required
                 disabled={isChangingPassword}
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-blue-900 dark:disabled:bg-slate-700"
               />
 
               <div className="mt-3 space-y-1 text-xs">
                 <p
                   className={
                     passwordRequirements.minLength
-                      ? "text-green-600"
-                      : "text-slate-500"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-slate-500 dark:text-slate-400"
                   }
                 >
                   ✓ At least 12 characters
@@ -372,8 +391,8 @@ function ProfilePage() {
                 <p
                   className={
                     passwordRequirements.maxLength
-                      ? "text-green-600"
-                      : "text-slate-500"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-slate-500 dark:text-slate-400"
                   }
                 >
                   ✓ No more than 128 characters
@@ -381,8 +400,8 @@ function ProfilePage() {
                 <p
                   className={
                     passwordRequirements.uppercase
-                      ? "text-green-600"
-                      : "text-slate-500"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-slate-500 dark:text-slate-400"
                   }
                 >
                   ✓ One uppercase letter (A–Z)
@@ -390,8 +409,8 @@ function ProfilePage() {
                 <p
                   className={
                     passwordRequirements.lowercase
-                      ? "text-green-600"
-                      : "text-slate-500"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-slate-500 dark:text-slate-400"
                   }
                 >
                   ✓ One lowercase letter (a–z)
@@ -399,8 +418,8 @@ function ProfilePage() {
                 <p
                   className={
                     passwordRequirements.number
-                      ? "text-green-600"
-                      : "text-slate-500"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-slate-500 dark:text-slate-400"
                   }
                 >
                   ✓ One number (0–9)
@@ -408,8 +427,8 @@ function ProfilePage() {
                 <p
                   className={
                     passwordRequirements.specialCharacter
-                      ? "text-green-600"
-                      : "text-slate-500"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-slate-500 dark:text-slate-400"
                   }
                 >
                   ✓ One special character (!@#$...)
@@ -421,7 +440,7 @@ function ProfilePage() {
             <div>
               <label
                 htmlFor="confirm-password"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
                 Confirm new password
               </label>
@@ -436,12 +455,16 @@ function ProfilePage() {
                 maxLength={128}
                 required
                 disabled={isChangingPassword}
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-blue-900 dark:disabled:bg-slate-700"
               />
             </div>
 
             {passwordError && (
-              <p role="alert" className="text-sm text-red-600">
+              <p
+                role="alert"
+                className="text-sm text-red-600 dark:text-red-400"
+              >
+                {" "}
                 {passwordError}
               </p>
             )}
@@ -467,7 +490,7 @@ function ProfilePage() {
                   setIsPasswordFormOpen(false);
                 }}
                 disabled={isChangingPassword}
-                className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 Cancel
               </button>

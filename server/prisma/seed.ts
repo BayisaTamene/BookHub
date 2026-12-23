@@ -1,4 +1,3 @@
-
 import { prisma } from "../src/config/prisma.js";
 
 const sampleBooks = [
@@ -30,11 +29,7 @@ const sampleBooks = [
     title: "Operating System Concepts",
     description:
       "A comprehensive introduction to operating system principles and implementation.",
-    authors: [
-      "Abraham Silberschatz",
-      "Peter Baer Galvin",
-      "Greg Gagne",
-    ],
+    authors: ["Abraham Silberschatz", "Peter Baer Galvin", "Greg Gagne"],
   },
 ];
 

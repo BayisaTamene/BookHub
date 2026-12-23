@@ -51,20 +51,25 @@ function FavoriteButton({ bookId, className = "" }: FavoriteButtonProps) {
         aria-pressed={favorite}
         title={favorite ? "Remove from favorites" : "Add to favorites"}
         className={`inline-flex items-center justify-center rounded-full p-2 transition
-          hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-400
+          hover:bg-red-50 dark:hover:bg-red-950 focus:outline-none focus:ring-2 focus:ring-red-400
           disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       >
         <Heart
           size={22}
           fill={favorite ? "currentColor" : "none"}
           className={
-            favorite ? "text-red-600" : "text-gray-500 hover:text-red-600"
+            favorite
+              ? "text-red-600"
+              : "text-gray-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400"
           }
         />
       </button>
 
       {actionError && (
-        <span role="alert" className="mt-1 text-xs text-red-600">
+        <span
+          role="alert"
+          className="mt-1 text-xs text-red-600 dark:text-red-400"
+        >
           {actionError}
         </span>
       )}

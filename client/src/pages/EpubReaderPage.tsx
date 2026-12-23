@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "../context/ThemeContext";
 import { Link, useParams } from "react-router";
 import ePub from "@likecoin/epub-ts";
 
@@ -9,6 +10,7 @@ import {
 
 function EpubReaderPage() {
   const { id } = useParams();
+  const { theme } = useTheme();
 
   // The EPUB library renders the book inside this element.
   const readerRef = useRef<HTMLDivElement | null>(null);
@@ -17,6 +19,9 @@ function EpubReaderPage() {
   const renditionRef = useRef<ReturnType<
     ReturnType<typeof ePub>["renderTo"]
   > | null>(null);
+
+  // Tracks the theme currently applied to the EPUB document.
+  const appliedThemeRef = useRef<"light" | "dark" | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [readerReady, setReaderReady] = useState(false);
@@ -126,6 +131,28 @@ function EpubReaderPage() {
 
         renditionRef.current = rendition;
 
+        // Register themes for the content rendered inside the EPUB iframe.
+        rendition.themes.register({
+          light: {
+            body: {
+              color: "#0f172a !important",
+              background: "#ffffff !important",
+            },
+            a: {
+              color: "#2563eb !important",
+            },
+          },
+          dark: {
+            body: {
+              color: "#f1f5f9 !important",
+              background: "#0f172a !important",
+            },
+            a: {
+              color: "#93c5fd !important",
+            },
+          },
+        });
+
         // Track the current reading location whenever EPUB navigation occurs.
         rendition.on("relocated", (location) => {
           const nextCfi = location.start.cfi;
@@ -211,6 +238,7 @@ function EpubReaderPage() {
       controller.abort();
 
       renditionRef.current = null;
+      appliedThemeRef.current = null;
 
       if (rendition) {
         rendition.destroy();
@@ -221,6 +249,18 @@ function EpubReaderPage() {
       }
     };
   }, [id]);
+
+  // Apply the selected BookHub theme without reloading the EPUB.
+  useEffect(() => {
+    const rendition = renditionRef.current;
+
+    if (!rendition || !readerReady || appliedThemeRef.current === theme) {
+      return;
+    }
+
+    rendition.themes.select(theme);
+    appliedThemeRef.current = theme;
+  }, [theme, readerReady]);
 
   // Save the reading position after the user navigates through the EPUB.
   useEffect(() => {
@@ -294,7 +334,7 @@ function EpubReaderPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 px-4 py-6">
+    <main className="min-h-screen bg-gray-100 px-4 py-6 dark:bg-slate-950">
       <div className="mx-auto max-w-7xl">
         {id ? (
           <Link
@@ -312,16 +352,25 @@ function EpubReaderPage() {
           </Link>
         )}
 
-        <h1 className="mb-4 text-2xl font-bold text-gray-900">EPUB Reader</h1>
-
+        <h1 className="mb-4 text-2xl font-bold text-gray-900 dark:text-slate-100">
+          EPUB Reader
+        </h1>
         {loading && (
-          <p role="status" className="py-8 text-center text-gray-600">
+          <p
+            role="status"
+            className="py-8 text-center text-gray-600 dark:text-slate-400"
+          >
+            {" "}
             Loading book...
           </p>
         )}
 
         {!loading && error && (
-          <p role="alert" className="rounded-lg bg-red-100 p-4 text-red-700">
+          <p
+            role="alert"
+            className="rounded-lg bg-red-100 p-4 text-red-700 dark:bg-red-950 dark:text-red-300"
+          >
+            {" "}
             {error}
           </p>
         )}
@@ -334,11 +383,12 @@ function EpubReaderPage() {
           }
         >
           {/* Table of contents */}
-          <aside className="min-w-0 rounded-lg bg-white p-3 shadow-sm sm:p-4">
-            <h2 className="mb-3 font-semibold text-gray-900">Contents</h2>
-
+          <aside className="min-w-0 rounded-lg bg-white p-3 shadow-sm sm:p-4 dark:bg-slate-900 dark:border dark:border-slate-700">
+            <h2 className="mb-3 font-semibold text-gray-900 dark:text-slate-100">
+              Contents
+            </h2>
             {toc.length === 0 ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-slate-400">
                 No table of contents available.
               </p>
             ) : (
@@ -349,7 +399,7 @@ function EpubReaderPage() {
                     type="button"
                     onClick={() => void goToChapter(item.href)}
                     disabled={!readerReady}
-                    className="block w-full rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="block w-full rounded px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800"
                   >
                     {item.label}
                   </button>
@@ -360,12 +410,12 @@ function EpubReaderPage() {
 
           {/* Reading area and controls */}
           <section className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-3 shadow-sm:p-4">
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-3 shadow-sm:p-4 dark:bg-slate-900 dark:border dark:border-slate-700">
               <button
                 type="button"
                 onClick={() => void changePage("previous")}
                 disabled={!readerReady}
-                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
               >
                 Previous
               </button>
@@ -374,7 +424,7 @@ function EpubReaderPage() {
                 type="button"
                 onClick={() => void changePage("next")}
                 disabled={!readerReady}
-                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
               >
                 Next
               </button>
@@ -383,18 +433,19 @@ function EpubReaderPage() {
                 type="button"
                 onClick={() => changeFontSize(-10)}
                 disabled={!readerReady || fontSize <= 80}
-                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
               >
                 A-
               </button>
 
-              <span className="text-sm text-gray-700">{fontSize}%</span>
-
+              <span className="text-sm text-gray-700 dark:text-slate-300">
+                {fontSize}%
+              </span>
               <button
                 type="button"
                 onClick={() => changeFontSize(10)}
                 disabled={!readerReady || fontSize >= 160}
-                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
               >
                 A+
               </button>
@@ -402,7 +453,7 @@ function EpubReaderPage() {
 
             {navigationError && (
               <p
-                className="mb-3 rounded-lg bg-yellow-100 p-3 text-sm text-yellow-800"
+                className="mb-3 rounded-lg bg-yellow-100 p-3 text-sm text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300"
                 role="alert"
               >
                 {navigationError}
@@ -410,14 +461,18 @@ function EpubReaderPage() {
             )}
 
             {progressSaveError && (
-              <p className="mb-3 text-sm text-red-600" role="status">
+              <p
+                className="mb-3 text-sm text-red-600 dark:text-red-400"
+                role="status"
+              >
                 Unable to save your reading progress. Your latest position may
                 not be saved.
               </p>
             )}
 
             {/* The EPUB library renders its content inside this element. */}
-            <div className="overflow-hidden rounded-lg bg-white p-2 shadow-sm">
+            <div className="overflow-hidden rounded-lg bg-white p-2 shadow-sm dark:bg-slate-900 dark:border dark:border-slate-700">
+              {" "}
               <div ref={readerRef} />
             </div>
           </section>

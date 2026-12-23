@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f8fafc;
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-border: #e2e8f0;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-page: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-secondary: #334155;
+  --color-text: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-border: #475569;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -14,6 +38,11 @@
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
+    background-color: var(--color-page);
+    color: var(--color-text);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
   }
 
   button,

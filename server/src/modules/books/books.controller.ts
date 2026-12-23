@@ -7,6 +7,7 @@ import {
   booksQuerySchema,
   bookIdSchema,
   bookCreateSchema,
+  bookUpdateSchema,
 } from "./books.query.schema.js";
 import AppError from "../../utils/app-error.js";
 import { storage } from "../../infrastructure/storage/storage.service.js";
@@ -690,6 +691,128 @@ export const unpublishBook = async (
     res.status(200).json({
       success: true,
       message: "Book unpublished successfully.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Update book metadata and author relationships (administrators only).
+export const updateBook = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id } = res.locals.validated.params as z.infer<typeof bookIdSchema>;
+
+    const update = res.locals.validated.body as z.infer<
+      typeof bookUpdateSchema
+    >;
+
+    const { authorIds, ...bookData } = update;
+
+    // Reject duplicate author IDs before updating relationships.
+    if (
+      authorIds !== undefined &&
+      new Set(authorIds).size !== authorIds.length
+    ) {
+      throw new AppError("Duplicate author IDs are not allowed.", 400);
+    }
+
+    // Verify the requested category exists.
+    if (bookData.categoryId) {
+      const category = await prisma.category.findUnique({
+        where: { id: bookData.categoryId },
+        select: { id: true },
+      });
+
+      if (!category) {
+        throw new AppError("Category not found.", 404);
+      }
+    }
+
+    // Verify every requested author exists.
+    if (authorIds && authorIds.length > 0) {
+      const authors = await prisma.author.findMany({
+        where: { id: { in: authorIds } },
+        select: { id: true },
+      });
+
+      if (authors.length !== authorIds.length) {
+        throw new AppError("One or more authors were not found.", 404);
+      }
+    }
+
+    // Only active books can be edited.
+    const book = await prisma.book.findFirst({
+      where: {
+        id,
+        archivedAt: null,
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+
+    if (!book) {
+      throw new AppError("Book not found.", 404);
+    }
+
+    try {
+      // Update metadata and author relationships atomically.
+      await prisma.$transaction(async (tx) => {
+        const result = await tx.book.updateMany({
+          where: {
+            id,
+            archivedAt: null,
+            deletedAt: null,
+          },
+          data: {
+            ...bookData,
+            updatedById: req.user!.id,
+          },
+        });
+
+        if (result.count === 0) {
+          throw new AppError(
+            "The book changed before it could be updated. Refresh and try again.",
+            409,
+          );
+        }
+
+        // Omitted authorIds means preserve existing authors.
+        if (authorIds !== undefined) {
+          await tx.bookAuthor.deleteMany({
+            where: { bookId: id },
+          });
+
+          if (authorIds.length > 0) {
+            await tx.bookAuthor.createMany({
+              data: authorIds.map((authorId) => ({
+                bookId: id,
+                authorId,
+              })),
+            });
+          }
+        }
+      });
+    } catch (error) {
+      // Return a clear conflict when the ISBN is already assigned.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002" &&
+        Array.isArray(error.meta?.target) &&
+        error.meta.target.includes("isbn")
+      ) {
+        throw new AppError("A book with this ISBN already exists.", 409);
+      }
+
+      throw error;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Book updated successfully.",
     });
   } catch (error) {
     next(error);

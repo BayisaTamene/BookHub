@@ -132,15 +132,15 @@ function ExplorePage() {
   const pagination = booksData?.pagination;
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 sm:py-10 lg:py-12">
+    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 sm:py-10 lg:py-12 dark:bg-slate-950">
       <div className="mx-auto max-w-7xl">
         {/* Page Heading */}
         <div className="mb-10">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-slate-100">
             Explore Books
           </h1>
 
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-gray-600 dark:text-slate-300">
             Discover books and find your next great read.
           </p>
         </div>
@@ -152,14 +152,14 @@ function ExplorePage() {
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Search by title, description, or author..."
-            className="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:ring-blue-900"
           />
 
           <select
             value={selectedCategory}
             onChange={(event) => setSelectedCategory(event.target.value)}
             disabled={isCategoriesLoading}
-            className="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-w-0 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
           >
             <option value="">
               {isCategoriesLoading ? "Loading categories..." : "All Categories"}
@@ -176,7 +176,7 @@ function ExplorePage() {
         {/* Category Loading Error and Retry */}
         {categoryError && (
           <div className="mb-6 flex items-center justify-between gap-4">
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               Could not load categories: {categoryError}
             </p>
 
@@ -184,7 +184,7 @@ function ExplorePage() {
               type="button"
               onClick={() => void loadCategories()}
               disabled={isCategoriesLoading}
-              className="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {isCategoriesLoading ? "Retrying..." : "Retry"}
             </button>
@@ -193,27 +193,30 @@ function ExplorePage() {
 
         {/* Books Count: show only results from a successful current request. */}
         {!isLoading && !error && pagination && (
-          <p className="mb-6 text-sm text-gray-600">
+          <p className="mb-6 text-sm text-gray-600 dark:text-slate-300">
             Showing {books.length} of {pagination.totalBooks} books
           </p>
         )}
 
         {/* Books Loading State */}
         {isLoading ? (
-          <p role="status" className="py-12 text-center text-gray-500">
+          <p
+            role="status"
+            className="py-12 text-center text-gray-500 dark:text-slate-400"
+          >
             Loading books...
           </p>
         ) : error ? (
           /* Books Error State and Retry */
           <div className="py-12 text-center">
-            <p role="alert" className="text-red-600">
+            <p role="alert" className="text-red-600 dark:text-red-400">
               Could not load books: {error}
             </p>
 
             <button
               type="button"
               onClick={handleRetryBooks}
-              className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+              className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Retry
             </button>
@@ -234,12 +237,12 @@ function ExplorePage() {
                   type="button"
                   onClick={() => setPage((currentPage) => currentPage - 1)}
                   disabled={!pagination.hasPreviousPage || isLoading}
-                  className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Previous
                 </button>
 
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-slate-300">
                   Page {pagination.page} of {pagination.totalPages}
                 </p>
 
@@ -247,7 +250,7 @@ function ExplorePage() {
                   type="button"
                   onClick={() => setPage((currentPage) => currentPage + 1)}
                   disabled={!pagination.hasNextPage || isLoading}
-                  className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Next
                 </button>
@@ -256,7 +259,7 @@ function ExplorePage() {
           </>
         ) : (
           /* Empty State */
-          <p className="py-12 text-center text-gray-500">
+          <p className="py-12 text-center text-gray-500 dark:text-slate-400">
             No books found. Try another search or category.
           </p>
         )}

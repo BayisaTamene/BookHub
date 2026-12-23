@@ -1,6 +1,10 @@
 ﻿import { Router } from "express";
 import { validate } from "../../middleware/validate.middleware.js";
-import { booksQuerySchema, bookIdSchema } from "./books.query.schema.js";
+import {
+  booksQuerySchema,
+  bookIdSchema,
+  bookUpdateSchema,
+} from "./books.query.schema.js";
 import {
   createBook,
   getBooks,
@@ -8,6 +12,7 @@ import {
   getAdminBooks,
   publishBook,
   unpublishBook,
+  updateBook,
 } from "./books.controller.js";
 import { downloadBook } from "./books.download.controller.js";
 import { readBook } from "./books.read.controller.js";
@@ -15,7 +20,12 @@ import {
   authenticate,
   authorizeAdmin,
 } from "../../middleware/auth.middleware.js";
-import { uploadBookAndCover } from "../../middleware/upload.middleware.js";
+import {
+  uploadBookAndCover,
+  uploadBookFile,
+  uploadCover,
+} from "../../middleware/upload.middleware.js";
+import { replaceBookFile, replaceBookCover } from "./books.file.controller.js";
 import { getBookCover } from "./books.cover.controller.js";
 
 const router = Router();
@@ -45,6 +55,36 @@ router.patch(
   authorizeAdmin,
   validate(bookIdSchema, "params"),
   unpublishBook,
+);
+
+// Update book metadata (administrators only).
+router.patch(
+  "/:id",
+  authenticate,
+  authorizeAdmin,
+  validate(bookIdSchema, "params"),
+  validate(bookUpdateSchema, "body"),
+  updateBook,
+);
+
+// Replace a book's PDF or EPUB file (administrators only).
+router.put(
+  "/:id/file",
+  authenticate,
+  authorizeAdmin,
+  validate(bookIdSchema, "params"),
+  uploadBookFile.single("bookFile"),
+  replaceBookFile,
+);
+
+// Replace a book's cover image (administrators only).
+router.put(
+  "/:id/cover",
+  authenticate,
+  authorizeAdmin,
+  validate(bookIdSchema, "params"),
+  uploadCover.single("coverImage"),
+  replaceBookCover,
 );
 
 // Retrieve the paginated public book catalog.

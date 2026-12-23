@@ -277,7 +277,7 @@ function PdfReaderPage() {
   }, [id, currentPage, pdfDocument, loading, error, progressReady]);
 
   return (
-    <main className="min-h-screen bg-gray-100 px-4 py-6">
+    <main className="min-h-screen bg-gray-100 px-4 py-6 dark:bg-slate-950">
       <div className="mx-auto max-w-6xl">
         {/* Return to the book's details page. */}
         <Link
@@ -287,22 +287,28 @@ function PdfReaderPage() {
           &larr; Back to Book Details
         </Link>
 
-        <h1 className="mb-4 text-2xl font-bold text-gray-900">PDF Reader</h1>
-
+        <h1 className="mb-4 text-2xl font-bold text-gray-900 dark:text-slate-100">
+          PDF Reader
+        </h1>
         {/* Show a loading message while the PDF is being downloaded. */}
         {loading && (
-          <p className="py-8 text-center text-gray-600">Loading book...</p>
+          <p className="py-8 text-center text-gray-600 dark:text-slate-400">
+            Loading book...
+          </p>
         )}
 
         {/* Show an error instead of a broken reader. */}
         {!loading && error && (
-          <p className="rounded-lg bg-red-100 p-4 text-red-700">{error}</p>
+          <p className="rounded-lg bg-red-100 p-4 text-red-700 dark:bg-red-950 dark:text-red-300">
+            {error}
+          </p>
         )}
 
         {/* Display reader controls after the PDF has loaded. */}
         {!loading && !error && pdfDocument && (
           <>
-            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-3 shadow-sm sm:p-4">
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-lg bg-white p-3 shadow-sm sm:p-4 dark:bg-slate-900 dark:border dark:border-slate-700">
+              {" "}
               {/* Move to the previous page. */}
               <button
                 type="button"
@@ -313,15 +319,13 @@ function PdfReaderPage() {
                   }
                 }}
                 disabled={currentPage <= 1}
-                className="rounded bg-gray-200 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 text-gray-900 hover:bg-gray-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Previous
               </button>
-
-              <span className="text-sm font-medium text-gray-700">
+              <span className="text-sm font-medium text-gray-700 dark:text-slate-300">
                 Page {currentPage} of {totalPages}
               </span>
-
               {/* Move to the next page. */}
               <button
                 type="button"
@@ -332,31 +336,29 @@ function PdfReaderPage() {
                   }
                 }}
                 disabled={currentPage >= totalPages}
-                className="rounded bg-gray-200 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 text-gray-900 hover:bg-gray-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next
               </button>
-
               {/* Reduce the current zoom level. */}
               <button
                 type="button"
                 onClick={() => setScale((value) => Math.max(0.6, value - 0.2))}
                 disabled={scale <= 0.6}
-                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 text-gray-900 hover:bg-gray-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 disabled:opacity-50"
               >
                 Zoom Out
               </button>
-
-              <span className="text-sm text-gray-700">
+              <span className="text-sm text-gray-700 dark:text-slate-300">
+                {" "}
                 {Math.round(scale * 100)}%
               </span>
-
               {/* Increase the current zoom level. */}
               <button
                 type="button"
                 onClick={() => setScale((value) => Math.min(2.5, value + 0.2))}
                 disabled={scale >= 2.5}
-                className="rounded bg-gray-200 px-4 py-2 disabled:opacity-50"
+                className="rounded bg-gray-200 px-4 py-2 text-gray-900 hover:bg-gray-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 disabled:opacity-50"
               >
                 Zoom In
               </button>
@@ -364,18 +366,23 @@ function PdfReaderPage() {
 
             {/* Reading-progress save warning */}
             {progressSaveError && (
-              <p className="text-sm text-red-600" role="status">
+              <p
+                className="text-sm text-red-600 dark:text-red-400"
+                role="status"
+              >
+                {" "}
                 Unable to save your reading progress. Your latest position may
                 not be saved.
               </p>
             )}
 
             {/* PDF.js draws the currently selected page here. */}
-            <div className="overflow-auto rounded-lg bg-gray-300 p-2 sm:p-4">
-              <div className="flex justify-center">
+            <div className="overflow-auto rounded-lg bg-gray-300 p-2 sm:p-4 dark:bg-slate-800">
+              {" "}
+              <div className="flex w-max min-w-full justify-center">
                 <canvas
                   ref={canvasRef}
-                  className="h-auto max-w-full bg-white shadow-md"
+                  className="h-auto bg-white shadow-md dark:invert dark:hue-rotate-180"
                 />
               </div>
             </div>

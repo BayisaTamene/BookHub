@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
+import { Moon, Sun } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import ConfirmDialog from "./ConfirmDialog";
+import { useTheme } from "../context/ThemeContext";
 
 function Navbar() {
   const { user, isLoading, authError, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -36,10 +39,15 @@ function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         {/* BookHub logo */}
-        <NavLink to="/" className="text-2xl font-bold text-blue-600">
+        {/* BookHub logo */}
+        <NavLink
+          to="/"
+          className="text-2xl font-bold text-blue-600 dark:text-blue-400"
+        >
+          {" "}
           BookHub
         </NavLink>
 
@@ -52,7 +60,7 @@ function Navbar() {
           }
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:hidden"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
         >
           {isMenuOpen ? (
             <span aria-hidden="true" className="text-2xl leading-none">
@@ -72,7 +80,7 @@ function Navbar() {
             className={({ isActive }) =>
               isActive
                 ? "font-semibold text-blue-600"
-                : "text-slate-600 hover:text-blue-600"
+                : "text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
             }
           >
             Home
@@ -83,7 +91,7 @@ function Navbar() {
             className={({ isActive }) =>
               isActive
                 ? "font-semibold text-blue-600"
-                : "text-slate-600 hover:text-blue-600"
+                : "text-slate-600 hover:text-blue-600 dark:text-slate-300"
             }
           >
             Explore
@@ -92,10 +100,37 @@ function Navbar() {
 
         {/* Authentication navigation */}
         <div className="hidden items-center gap-4 lg:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            }
+            aria-pressed={theme === "dark"}
+            title={
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            }
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            {theme === "dark" ? (
+              <Sun size={20} aria-hidden="true" />
+            ) : (
+              <Moon size={20} aria-hidden="true" />
+            )}
+          </button>
           {isLoading ? (
-            <span className="text-sm text-slate-500">Checking session...</span>
+            <span className="text-sm text-slate-500 dark:text-slate-400">
+              Checking session...
+            </span>
           ) : authError ? (
-            <span role="alert" className="text-sm text-red-600">
+            <span
+              role="alert"
+              className="text-sm text-red-600 dark:text-red-400"
+            >
               Session unavailable
             </span>
           ) : user ? (
@@ -107,7 +142,7 @@ function Navbar() {
                     className={({ isActive }) =>
                       isActive
                         ? "text-sm font-semibold text-blue-600"
-                        : "text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                        : "text-sm font-medium text-slate-600 transition hover:text-blue-600 dark:text-slate-300"
                     }
                   >
                     Manage Books
@@ -118,7 +153,7 @@ function Navbar() {
                     className={({ isActive }) =>
                       isActive
                         ? "text-sm font-semibold text-blue-600"
-                        : "text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                        : "text-sm font-medium text-slate-600 transition hover:text-blue-600 dark:text-slate-300"
                     }
                   >
                     Upload Book
@@ -130,14 +165,14 @@ function Navbar() {
                 className={({ isActive }) =>
                   isActive
                     ? "text-sm font-semibold text-blue-600"
-                    : "text-sm font-medium text-slate-600 transition hover:text-blue-600"
+                    : "text-sm font-medium text-slate-600 transition hover:text-blue-600 dark:text-slate-300"
                 }
               >
                 My Favorites
               </NavLink>
               <NavLink
                 to="/profile"
-                className="text-sm font-medium text-slate-700 transition hover:text-blue-600"
+                className="text-sm font-medium text-slate-700 transition hover:text-blue-600 dark:text-slate-200"
               >
                 Hello, {user.name}
               </NavLink>
@@ -155,7 +190,7 @@ function Navbar() {
             <>
               <NavLink
                 to="/login"
-                className="font-medium text-slate-600 hover:text-blue-600"
+                className="font-medium text-slate-600 hover:text-blue-600 dark:text-slate-300"
               >
                 Sign In
               </NavLink>
@@ -175,13 +210,13 @@ function Navbar() {
       {isMenuOpen && (
         <div
           id="mobile-navigation"
-          className="absolute left-0 right-0 top-full z-40 border-t border-slate-200 bg-white px-4 py-4 shadow-lg sm:px-6 lg:hidden"
+          className="absolute left-0 right-0 top-full z-40 border-t border-slate-200 bg-white px-4 py-4 shadow-lg sm:px-6 lg:hidden dark:border-slate-700 dark:bg-slate-900"
         >
           <div className="flex flex-col gap-1">
             <NavLink
               to="/"
               onClick={() => setIsMenuOpen(false)}
-              className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+              className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Home
             </NavLink>
@@ -189,19 +224,43 @@ function Navbar() {
             <NavLink
               to="/explore"
               onClick={() => setIsMenuOpen(false)}
-              className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+              className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Explore
             </NavLink>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark"
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
+              }
+              aria-pressed={theme === "dark"}
+              className="flex min-h-11 items-center gap-3 rounded-lg px-4 py-3 text-left text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {theme === "dark" ? (
+                <Sun size={20} aria-hidden="true" />
+              ) : (
+                <Moon size={20} aria-hidden="true" />
+              )}
 
-            <div className="my-2 border-t border-slate-200" />
+              {theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"}
+            </button>
+
+            <div className="my-2 border-t border-slate-200 dark:border-slate-700" />
 
             {isLoading ? (
-              <p className="px-4 py-3 text-sm text-slate-500">
+              <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
                 Checking authentication...
               </p>
             ) : authError ? (
-              <p role="alert" className="px-4 py-3 text-sm text-red-600">
+              <p
+                role="alert"
+                className="px-4 py-3 text-sm text-red-600 dark:text-red-400"
+              >
                 {authError}
               </p>
             ) : user ? (
@@ -211,7 +270,7 @@ function Navbar() {
                     <NavLink
                       to="/admin/books"
                       onClick={() => setIsMenuOpen(false)}
-                      className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                      className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Manage Books
                     </NavLink>
@@ -219,7 +278,7 @@ function Navbar() {
                     <NavLink
                       to="/admin/books/upload"
                       onClick={() => setIsMenuOpen(false)}
-                      className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                      className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Upload Book
                     </NavLink>
@@ -229,7 +288,7 @@ function Navbar() {
                 <NavLink
                   to="/favorites"
                   onClick={() => setIsMenuOpen(false)}
-                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   My Favorites
                 </NavLink>
@@ -237,7 +296,7 @@ function Navbar() {
                 <NavLink
                   to="/profile"
                   onClick={() => setIsMenuOpen(false)}
-                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Hello, {user.name}
                 </NavLink>
@@ -248,7 +307,7 @@ function Navbar() {
                     setIsMenuOpen(false);
                     setIsLogoutDialogOpen(true);
                   }}
-                  className="min-h-11 rounded-lg px-4 py-3 text-left text-red-600 transition hover:bg-red-50"
+                  className="min-h-11 rounded-lg px-4 py-3 text-left text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
                 >
                   Logout
                 </button>
@@ -258,7 +317,7 @@ function Navbar() {
                 <NavLink
                   to="/login"
                   onClick={() => setIsMenuOpen(false)}
-                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Sign In
                 </NavLink>
@@ -266,7 +325,7 @@ function Navbar() {
                 <NavLink
                   to="/register"
                   onClick={() => setIsMenuOpen(false)}
-                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100"
+                  className="min-h-11 rounded-lg px-4 py-3 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Create Account
                 </NavLink>

@@ -73,6 +73,13 @@ export const api = {
     });
   },
 
+  putFormData<T>(endpoint: string, formData: FormData): Promise<T> {
+    return request<T>(endpoint, {
+      method: "PUT",
+      body: formData,
+    });
+  },
+
   patch<T>(endpoint: string, body: unknown): Promise<T> {
     return request<T>(endpoint, {
       method: "PATCH",

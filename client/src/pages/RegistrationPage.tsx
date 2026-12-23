@@ -70,14 +70,14 @@ function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-sm sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12 dark:bg-slate-950">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-sm sm:p-8 dark:bg-slate-900">
         <div className="mb-8 text-center">
-          <h1 className="break-words text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h1 className="break-words text-2xl font-bold text-gray-900 sm:text-3xl dark:text-slate-100">
             Create Your Account
           </h1>
 
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-gray-600 dark:text-slate-300">
             Join BookHub and discover your next favorite book.
           </p>
         </div>
@@ -86,7 +86,7 @@ function RegisterPage() {
           <div>
             <label
               htmlFor="fullName"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-gray-700 dark:text-slate-300"
             >
               Full Name
             </label>
@@ -100,14 +100,14 @@ function RegisterPage() {
               autoComplete="name"
               placeholder="Enter your full name"
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900"
             />
           </div>
 
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-gray-700 dark:text-slate-300"
             >
               Email Address
             </label>
@@ -120,14 +120,14 @@ function RegisterPage() {
               maxLength={254}
               placeholder="Enter your email"
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-gray-700 dark:text-slate-300"
             >
               Password
             </label>
@@ -143,7 +143,7 @@ function RegisterPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900"
             />
           </div>
 
@@ -159,18 +159,18 @@ function RegisterPage() {
             </p>
             <p
               className={
-                passwordRequirements.maxLength
-                  ? "text-green-600"
-                  : "text-gray-500"
+                passwordRequirements.minLength
+                  ? "text-green-600 dark:text-green-400"
+                  : "text-gray-500 dark:text-slate-400"
               }
             >
               ✓ No more than 128 characters
             </p>
             <p
               className={
-                passwordRequirements.uppercase
-                  ? "text-green-600"
-                  : "text-gray-500"
+                passwordRequirements.maxLength
+                  ? "text-green-600 dark:text-green-400"
+                  : "text-gray-500 dark:text-slate-400"
               }
             >
               ✓ One uppercase letter (A–Z)
@@ -178,24 +178,26 @@ function RegisterPage() {
             <p
               className={
                 passwordRequirements.lowercase
-                  ? "text-green-600"
-                  : "text-gray-500"
+                  ? "text-green-600 dark:text-green-400"
+                  : "text-gray-500 dark:text-slate-400"
               }
             >
               ✓ One lowercase letter (a–z)
             </p>
             <p
               className={
-                passwordRequirements.number ? "text-green-600" : "text-gray-500"
+                passwordRequirements.number
+                  ? "text-green-600 dark:text-green-400"
+                  : "text-gray-500 dark:text-slate-400"
               }
             >
               ✓ One number (0–9)
             </p>
             <p
               className={
-                passwordRequirements.specialCharacter
-                  ? "text-green-600"
-                  : "text-gray-500"
+                passwordRequirements.number
+                  ? "text-green-600 dark:text-green-400"
+                  : "text-gray-500 dark:text-slate-400"
               }
             >
               ✓ One special character (!@#$...)
@@ -205,7 +207,7 @@ function RegisterPage() {
           <div>
             <label
               htmlFor="confirmPassword"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-gray-700 dark:text-slate-300"
             >
               Confirm Password
             </label>
@@ -221,12 +223,12 @@ function RegisterPage() {
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900"
             />
           </div>
 
           {message && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {message}
             </p>
           )}
@@ -240,11 +242,11 @@ function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
+        <p className="mt-6 text-center text-sm text-gray-600 dark:text-slate-300">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-semibold text-blue-600 hover:text-blue-800"
+            className="font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
           >
             Sign in
           </Link>

@@ -15,7 +15,7 @@ export default function Newsletter() {
           <input
             type="email"
             placeholder="Enter your email address"
-            className="min-w-0 flex-1 rounded-lg bg-white px-5 py-3 text-slate-900 outline-none focus:ring-2 focus:ring-indigo-300"
+            className="min-w-0 flex-1 rounded-lg bg-white px-5 py-3 text-slate-900 outline-none focus:ring-2 focus:ring-indigo-300 dark:border dark:border-indigo-300/30 dark:bg-indigo-950 dark:text-white dark:placeholder:text-indigo-200"
           />
 
           <button

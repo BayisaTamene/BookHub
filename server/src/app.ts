@@ -10,6 +10,7 @@ import { sessionStore } from "./config/session-store.js";
 import { booksRouter } from "./modules/books/books.routes.js";
 import { favoritesRouter } from "./modules/favorites/favorites.routes.js";
 import { readingProgressRouter } from "./modules/reading-progress/reading-progress.routes.js";
+import { authorsRouter } from "./modules/authors/authors.routes.js";
 
 const app = express();
 
@@ -43,6 +44,8 @@ app.use(
 app.use("/api/health", healthRouter);
 
 app.use("/api/categories", categoriesRouter);
+
+app.use("/api/authors", authorsRouter);
 
 app.use("/api/books", booksRouter);
 

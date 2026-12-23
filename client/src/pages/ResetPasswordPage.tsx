@@ -76,20 +76,21 @@ function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="w-full max-w-md rounded-2xl bg-white p-5 text-center shadow-sm sm:p-8">
-          <h1 className="text-2xl font-bold text-gray-900">
+      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12 dark:bg-slate-950">
+        <div className="w-full max-w-md rounded-2xl bg-white p-5 text-center shadow-sm sm:p-8 dark:bg-slate-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
+            {" "}
             Invalid Reset Link
           </h1>
 
-          <p className="mt-3 text-gray-600">
+          <p className="mt-3 text-gray-600 dark:text-slate-300">
             This password-reset link is missing its token. Please request a new
             one.
           </p>
 
           <Link
             to="/forgot-password"
-            className="mt-6 inline-block font-semibold text-blue-600 hover:text-blue-800"
+            className="mt-6 inline-block font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
           >
             Request a New Reset Link
           </Link>
@@ -99,14 +100,14 @@ function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-sm sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12 dark:bg-slate-950">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-sm sm:p-8 dark:bg-slate-900">
         <div className="mb-8 text-center">
-          <h1 className="break-words text-2xl font-bold text-gray-900 sm:text-3xl">
+          <h1 className="break-words text-2xl font-bold text-gray-900 sm:text-3xl dark:text-slate-100">
             Reset Your Password
           </h1>
 
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-gray-600 dark:text-slate-300">
             Choose a new password for your BookHub account.
           </p>
         </div>
@@ -115,7 +116,7 @@ function ResetPasswordPage() {
           <div>
             <label
               htmlFor="newPassword"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-gray-700 dark:text-slate-300"
             >
               New Password
             </label>
@@ -128,10 +129,11 @@ function ResetPasswordPage() {
               minLength={12}
               maxLength={128}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900"
             />
 
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-gray-500 dark:text-slate-400">
+              {" "}
               Use 12–128 characters with uppercase, lowercase, a number, and a
               special character.
             </p>
@@ -140,7 +142,7 @@ function ResetPasswordPage() {
           <div>
             <label
               htmlFor="confirmPassword"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-gray-700 dark:text-slate-300"
             >
               Confirm New Password
             </label>
@@ -153,18 +155,23 @@ function ResetPasswordPage() {
               minLength={12}
               maxLength={128}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900"
             />
           </div>
 
           {message && (
-            <p role="status" className="text-sm text-green-600">
+            <p
+              role="status"
+              className="text-sm text-green-600 dark:text-green-400"
+            >
+              {" "}
               {message}
             </p>
           )}
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {" "}
               {error}
             </p>
           )}
@@ -178,11 +185,12 @@ function ResetPasswordPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
+        <p className="mt-6 text-center text-sm text-gray-600 dark:text-slate-300">
+          {" "}
           Remember your password?{" "}
           <Link
             to="/login"
-            className="font-semibold text-blue-600 hover:text-blue-800"
+            className="font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
           >
             Sign In
           </Link>

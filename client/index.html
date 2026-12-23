@@ -8,6 +8,20 @@
       content="BookHub - Explore, discover, and download books from your digital library."
     />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("bookhub-theme");
+        const theme = savedTheme === "dark" ? "dark" : "light";
+
+        document.documentElement.classList.toggle("dark", theme === "dark");
+
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", theme === "dark" ? "#0f172a" : "#ffffff");
+      } catch {
+        // Keep the default light theme if browser storage is unavailable.
+      }
+    </script>
     <title>BookHub | Your Digital Library</title>
   </head>
   <body>
